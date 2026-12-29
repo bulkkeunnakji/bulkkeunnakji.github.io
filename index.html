@@ -48,7 +48,7 @@ label.f input{display:block;width:100%;margin-top:4px;height:48px;font:700 18px 
 .rank{flex:1 1 0;display:flex;flex-direction:column;min-height:120px;padding:10px 6px 6px 12px}
 .boards{flex:1 1 0;display:flex;gap:8px;min-height:120px}
 .prize{flex:0 0 108px;padding:10px 6px 6px;overflow-y:auto}.prize h2{margin:0 0 6px;font-size:20px;text-align:center}
-.prize li{display:block;text-align:center;padding:4px 2px;font-size:13px;line-height:1.25}.prize .num{display:block;font-size:20px;color:var(--red)}.prize li.got{background:var(--yellow)}
+.prize li{display:block;text-align:center;padding:1px 2px;font-size:13px;line-height:1.15}.prize .num{display:block;font-size:20px;color:var(--red)}.prize li.got{background:var(--yellow)}
 @media(max-height:760px){.prize li{display:flex;justify-content:space-between;align-items:center;padding:4px 1px;font-size:11px;white-space:nowrap}.prize .num{font-size:15px}.prize h2{margin-bottom:2px}}
 .claim{margin:8px 0 0;background:var(--ink);color:#fff;border-radius:12px;padding:7px 8px;font-size:min(13px,3.45vw);font-weight:700;text-align:center;line-height:1.4;white-space:nowrap}.claim b{color:var(--yellow);font-weight:900}#over .claim{margin:0}
 .rank h2{flex-wrap:wrap;margin:0 6px 6px 0;font-size:22px;display:flex;justify-content:space-between;align-items:baseline}
@@ -132,7 +132,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <div class="art"></div>
     <button class="main" id="play">게임 시작</button>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 점수 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -145,7 +145,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
       <div>최고 점수<span class="num" id="sBest"></span></div>
     </div>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 점수 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -184,8 +184,9 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 /* ===== 설정: 구글 앱스 스크립트 웹앱 주소를 넣으면 모든 손님의 기록이 함께 저장됩니다. 비워 두면 체험판입니다. ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzbcFzNgKlOYuaLwLcvj9eRm-QPBgFgIZebyDplumPwryzsthckdTvfX_4-UosranTLuw/exec';
 
-/* ===== 점수별 상품권: 바꿀 때는 Code.gs의 PRIZES도 같이 바꿔 주세요. ===== */
-const PRIZES = [[190,'10만원'], [160,'5만원'], [140,'3만원'], [95,'3천원'], [25,'1천원']];
+/* ===== 순위별 상품권 [몇 위까지, 상품권]: 바꿀 때는 Code.gs의 PRIZES도 같이 바꿔 주세요. ===== */
+const PRIZES = [[1,'10만원'], [2,'5만원'], [3,'3만원'], [4,'1만원'], [5,'5천원'], [50,'1천원']];
+const prizeAt = rank => rank > 0 ? PRIZES.findIndex(p => rank <= p[0]) : -1;
 
 /* ===== 번호 하나당 할 수 있는 횟수: 바꿀 때는 Code.gs의 PLAYS와 위쪽 안내문(번호당 10번)도 같이 바꿔 주세요. ===== */
 const PLAYS = 10;
@@ -274,7 +275,7 @@ function drawBoard(where, b) {
   const list = where + 'List', top = where === 'home' ? (b.top || []).slice(0, HOME_TOP) : b.top;   // 메인은 10등까지, 나머지는 더보기
   if (!b.ok) { msg(list, b.error || '기록을 불러오지 못했어요.'); $(where + 'Me').textContent = ''; return; }
   drawLeft(b.me);
-  const got = b.me ? PRIZES.findIndex(p => b.me.pts >= p[0]) : -1;
+  const got = b.me ? prizeAt(b.me.rank) : -1;
   document.querySelectorAll('.prizes li').forEach((li, i) => li.classList.toggle('got', i % PRIZES.length === got));
   $(where + 'Me').textContent = b.me ? (b.me.rank ? `${b.me.nick} ${b.me.rank}위 / ${b.total}명` : b.me.nick) : '';
   if (!top.length) return msg(list, '아직 기록이 없어요. 첫 1위에 도전하세요!');
@@ -292,8 +293,8 @@ async function goHome(board, wait) {
   if (!board) { msg('homeList', '기록을 불러오는 중…'); board = await (wait || api('board', { token:me?.token })); }
   drawBoard('home', board);
 }
-for (const ol of document.querySelectorAll('.prizes')) ol.append(...PRIZES.map(([at, won]) => {
-  const li = document.createElement('li'), b = document.createElement('span'); b.className = 'num'; b.textContent = won; li.append(at + '점', b); return li;
+for (const ol of document.querySelectorAll('.prizes')) ol.append(...PRIZES.map(([at, won], i) => {
+  const li = document.createElement('li'), b = document.createElement('span'); b.className = 'num'; b.textContent = won; li.append((i && at > PRIZES[i - 1][0] + 1 ? PRIZES[i - 1][0] + 1 + '~' : '') + at + '위', b); return li;
 }));
 $('more').onclick = async () => {       // 지금까지 한 사람 모두
   $('allBox').classList.add('on'); $('allMe').textContent = ''; msg('allList', '기록을 불러오는 중…');
@@ -565,10 +566,10 @@ async function gameOver() {
     return drawBoard('over', await api('board', { token:me.token }));
   }
   set(pts + '점', r.me.rank ? r.me.rank + '위' : '-', (r.me.pts || 0) + '점', r.me.best);
-  const won = PRIZES.find(p => r.me.pts >= p[0]), left = r.me.left;
+  const won = PRIZES[prizeAt(r.me.rank)], left = r.me.left;
   $('why').textContent = left < 1
-    ? (won ? `${PLAYS}번 끝! ${won[1]} 상품권 당첨! 직원에게 보여주세요` : `${PLAYS}번 도전 끝! 최고 점수는 ${r.me.pts || 0}점이에요`)
-    : (won ? `지금까지 ${won[1]} 상품권! ${left}번 더 할 수 있어요` : `${why} ${left}번 남았어요`);
+    ? (won ? `${PLAYS}번 끝! 지금 ${r.me.rank}위, ${won[1]} 상품권 순위예요` : `${PLAYS}번 도전 끝! ${r.me.rank ? `지금 ${r.me.rank}위예요` : '아직 점수가 없어요'}`)
+    : (won ? `지금 ${r.me.rank}위, ${won[1]} 상품권! ${left}번 남았어요` : `${why} ${left}번 남았어요`);
   result.rank = r.me.pts === pts && r.me.best === cuts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
   drawBoard('over', r);
 }
