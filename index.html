@@ -97,6 +97,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #mute2{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;font-weight:900;font-size:17px;color:#fff;background:var(--ink);border-radius:23px}#mute2 svg{width:24px;height:24px}#mute2.off{background:#fff;color:var(--ink)}#app:has(#enter:not([hidden])) #mute{display:none}
 #enter>*{flex:none}#enter #mute2{min-height:44px}#enter img{flex:0 1 230px;min-height:0;max-width:80%;object-fit:contain}#enter .panel{width:100%;padding:10px 12px}#enter h2{margin:0 0 4px;font-size:22px;text-align:center}
 #enter ol{padding:0;min-height:198px}#enter .main{flex:none;animation:beat .47s ease-in-out infinite alternate}
+#legend{width:100%;padding:8px 10px 10px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:16px}#legend p{display:flex;gap:6px;margin:6px 0 0}#legend span{flex:1;padding:7px 0;border-radius:10px;color:#fff;font-weight:900;font-size:17px;white-space:nowrap}
+#enter{overflow-y:auto;justify-content:safe center}@media(max-height:720px){#enter{gap:8px}#enter ol{min-height:0}#enter li{min-height:0;padding-top:2px;padding-bottom:2px}#enter .panel{padding:6px 12px}#enter .main{min-height:60px;padding-top:8px;padding-bottom:8px}#enter .brand,#legend b{display:none}#legend{padding:6px}#legend p{margin:0}}@media(max-height:530px){#enter h1{font-size:28px}#enter .main{min-height:54px;padding-top:8px;padding-bottom:8px}}
 @keyframes beat{to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){#enter .main{animation:none}}
 [hidden]{display:none!important}
 </style>
@@ -104,7 +106,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 <body>
 <div id="app">
   <canvas id="cv" aria-label="낙지다리 자르기 게임 화면"></canvas>
-  <div id="hud"><div id="stage" class="num">0단계</div><div id="pts" class="num">0점</div><div id="hint">초록 부분이 가위에 오면 화면을 누르세요<br>초록 3점, 주황 2점, 빨강 1점</div></div>
+  <div id="hud"><div id="stage" class="num">0단계</div><div id="pts" class="num">0점</div><div id="hint">초록 부분이 가위에 오면 화면을 누르세요</div></div>
 
   <section class="screen" id="reg">
     <p class="brand">불끈낙지보쌈 송정점</p>
@@ -169,6 +171,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   <div id="enter">
     <p class="brand">불끈낙지보쌈 송정점</p><h1>불끈! 낙지 자르기</h1><img src="nakji.png" alt="">
     <div class="panel"><h2>지금 1~5등</h2><ol id="enterList"></ol></div>
+    <div id="legend"><b>자른 색깔별 점수</b><p><span style="background:#1f8a35">초록 3점</span><span style="background:#ff9a1f;color:var(--ink)">주황 2점</span><span style="background:#e8202f">빨강 1점</span></p></div>
     <button class="main num" type="button">게임 시작하기</button>
     <button id="mute2" type="button"></button>
   </div>
@@ -463,8 +466,8 @@ const W = 390, LEG = 360, MID = LEG / 2, RUN = W / 2 + MID;
 const PACE = .9;
 const speedAt = n => PACE * (220 + 26 * (n - 1));     // n번째 다리의 속도(단계마다 빨라짐)
 const zoneAt  = n => Math.max(46, 92 - .5 * (n - 1));  // 자를 수 있는 색칠된 부분의 폭. 아주 조금씩 줄고 1단계의 절반에서 멈춤. 바꿀 때는 Code.gs의 zone_도 같이
-/* 자른 위치의 점수: 가운데 1/3(초록) 3점, 그 옆(주황) 2점, 바깥(빨강) 1점. dt는 서버로 보내는 누른 시각이고, Code.gs의 points_와 같은 계산입니다. */
-const pointOf = (dt, n) => { const off = Math.abs(RUN - speedAt(n) / PACE * dt / 1000), z = zoneAt(n); return off <= z / 6 ? 3 : off <= z / 3 ? 2 : 1; };
+/* 자른 위치의 점수: 전체 폭에서 가운데 20%(초록) 3점, 그 옆 15%씩(주황) 2점, 바깥 25%씩(빨강) 1점. dt는 서버로 보내는 누른 시각이고, Code.gs의 points_와 같은 계산입니다. */
+const pointOf = (dt, n) => { const off = Math.abs(RUN - speedAt(n) / PACE * dt / 1000), z = zoneAt(n); return off <= z * .1 ? 3 : off <= z * .25 ? 2 : 1; };
 /* 불끈 타임: 초록(3점)을 10번 연속 자르면 10초 동안 점수 2배. 끝나면 다시 10번부터. Code.gs의 points_와 같은 계산입니다. */
 const FEVER_NEED = 10, FEVER_MS = 10000;
 const GREEN = '#2fb344', ORANGE = '#ff9a1f', RED = '#e8202f';
@@ -623,7 +626,7 @@ function drawLeg(c, a, b, tx, dir, y, t, z) {
   for (let u = a; u <= b + 9; u += 9) c.lineTo(tx + dir * u, y + sway(u,t) + half(u) * .3);
   c.lineTo(tx + dir * b, y + 60); c.fill();
   if (z) {
-    const x = tx + dir * MID; for (const [col, w] of [[RED, z], [ORANGE, z * 2 / 3], [GREEN, z / 3]]) { c.fillStyle = col; c.fillRect(x - w/2, y - 40, w, 80); }
+    const x = tx + dir * MID; for (const [col, w] of [[RED, z], [ORANGE, z * .5], [GREEN, z * .2]]) { c.fillStyle = col; c.fillRect(x - w/2, y - 40, w, 80); }
     c.fillStyle = 'rgba(42,27,23,.16)'; c.fillRect(x - z/2, y + 5, z, 40);
     c.fillStyle = CREAM; c.fillRect(x - z/2 - 2, y - 40, 3, 80); c.fillRect(x + z/2 - 1, y - 40, 3, 80);
   }
