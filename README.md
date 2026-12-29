@@ -1,1 +1,0 @@
-# bulkkeunnakji.github.io
