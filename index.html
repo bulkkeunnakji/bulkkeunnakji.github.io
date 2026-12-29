@@ -674,12 +674,20 @@ function flame(c, x, y, h, w, col) {
 }
 const feverLeft = t => g.fever > 0 && (g.state === 'run' || g.state === 'fail') ? g.fever - ((g.state === 'fail' ? g.stop : t) - g.begin) : 0;
 function drawPan(c, t) {
-  const y = panY(), fever = feverLeft(t) > 0, beat = calm ? .5 : .5 + .5 * Math.sin(t * .0145), hot = (1 + Math.min(g.cuts, 30) / 45) * (fever ? 1.25 + .35 * beat : 1);
-  if (fever) { const gl = c.createLinearGradient(0, H, 0, H - 330); gl.addColorStop(0, `rgba(255,210,63,${.55 + .35 * beat})`); gl.addColorStop(1, 'rgba(255,122,26,0)'); c.fillStyle = gl; c.fillRect(0, H - 330, W, 330); }
-  for (const [n, col, k] of [[11,'#ff7a1a',1],[10,fever && beat > .5 ? '#fff6c9' : YEL,.62]]) for (let i = 0; i < n; i++) {
-    const x = 8 + i * (W - 16) / (n - 1), fl = calm ? .85 : .8 + .2 * Math.sin(t * .011 + i * 2.1);
-    flame(c, x, H + 4, 122 * k * fl * hot, 25 * k + 5, col);
+  const y = panY(), fever = feverLeft(t) > 0, beat = calm ? .5 : .5 + .5 * Math.sin(t * .0145), hot = 1 + Math.min(g.cuts, 30) / 45;
+  // 불끈 타임의 불은 크게 오르되, 자르는 곳(cutY + 100) 아래까지만
+  const top = H - cutY() - 100;
+  if (fever) { const gl = c.createLinearGradient(0, H, 0, H - top); gl.addColorStop(0, `rgba(255,210,63,${.6 + .4 * beat})`); gl.addColorStop(.6, `rgba(255,122,26,${.35 + .3 * beat})`); gl.addColorStop(1, 'rgba(255,122,26,0)'); c.fillStyle = gl; c.fillRect(0, H - top, W, top); }
+  const rows = fever ? [[8,beat > .5 ? '#ff5a1a' : '#f2380f',1,34],[9,'#ff9a1f',.8,30],[10,beat > .5 ? '#fff6c9' : YEL,.55,22]] : [[11,'#ff7a1a',1,30],[10,YEL,.62,20.5]];
+  rows.forEach(([n, col, k, w], r) => { for (let i = 0; i < n; i++) {
+    const x = 8 + i * (W - 16) / (n - 1), fl = calm ? .85 : .8 + .2 * Math.sin(t * .011 + i * 2.1 + (fever ? r : 0));
+    flame(c, x, H + 4, fever ? top * k * fl * (.88 + .12 * beat) * (.72 + .28 * Math.abs(x / W * 2 - 1)) : 122 * k * fl * hot, w, col);
+  } });
+  if (fever && !calm) for (let i = 0; i < 22; i++) {      // 위로 튀는 불티
+    const p = (t * (.0005 + i % 5 * .00012) + i * .37) % 1, x = (i * 67.3) % W + Math.sin(t * .004 + i) * 12, r = (2.2 + i % 3 * 1.3) * (1 - p * .5);
+    c.globalAlpha = Math.min(1, (1 - p) * 3) * (.55 + .45 * Math.sin(t * .015 + i * 1.7)); c.fillStyle = i % 2 ? '#fff6c9' : YEL; ell(c, x, H - p * top, r, r); c.fill();
   }
+  c.globalAlpha = 1;
   for (const k of [-1,1]) { c.beginPath(); c.roundRect(W/2 + k*165 - 24, y - 9, 48, 22, 10); paint(c,'#4a3a35',4); }
   ell(c,W/2,y + 16,158,50); paint(c,'#1c1210',4); ell(c,W/2,y,164,48); paint(c,'#4a3a35',4);
   ell(c,W/2,y + 3,144,38); paint(c,'#d5371c',4); ell(c,W/2 - 10,y - 2,116,25); c.fillStyle = '#ea5426'; c.fill();
@@ -744,11 +752,11 @@ function frame(now) {
   });
   const left = feverLeft(now);
   if (left > 0) {                                      // 불끈 타임: 가운데에 남은 시간
-    const Y = Math.min(y + 214, panY() - 74), n = Math.ceil(left / 1000), k = calm ? 1 : 1 + .12 * Math.max(0, 1 - (n * 1000 - left) / 200);
+    const Y = Math.min(y + 240, panY() - 44), n = Math.ceil(left / 1000), k = calm ? 1 : 1 + .14 * Math.max(0, 1 - (n * 1000 - left) / 200), b = calm ? 0 : Math.sin(now * .0145);
     c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK;
-    c.font = '30px "Black Han Sans",sans-serif'; c.lineWidth = 9; c.strokeText('불끈 타임! 점수 2배', W/2, Y - 34); c.fillStyle = YEL; c.fillText('불끈 타임! 점수 2배', W/2, Y - 34);
-    c.save(); c.translate(W/2, Y + 22); c.scale(k, k); c.font = '56px "Black Han Sans",sans-serif'; c.lineWidth = 12; c.strokeText(n, 0, 0); c.fillStyle = '#fff'; c.fillText(n, 0, 0); c.restore();
-    c.fillStyle = INK; c.beginPath(); c.roundRect(W/2 - 104, Y + 32, 208, 14, 7); c.fill(); c.fillStyle = YEL; c.beginPath(); c.roundRect(W/2 - 101, Y + 35, Math.max(8, 202 * left / FEVER_MS), 8, 4); c.fill();
+    c.save(); c.translate(W/2, Y - 32); c.scale(1 + b * .04, 1 + b * .04); c.font = '41px "Black Han Sans",sans-serif'; c.lineWidth = 12; c.strokeText('불끈 타임! 점수 2배', 0, 0); c.fillStyle = b > 0 ? '#fff' : YEL; c.fillText('불끈 타임! 점수 2배', 0, 0); c.restore();
+    c.save(); c.translate(W/2, Y + 40); c.scale(k, k); c.font = '76px "Black Han Sans",sans-serif'; c.lineWidth = 15; c.strokeText(n, 0, 0); c.fillStyle = '#fff'; c.fillText(n, 0, 0); c.restore();
+    c.fillStyle = INK; c.beginPath(); c.roundRect(W/2 - 124, Y + 52, 248, 18, 9); c.fill(); c.fillStyle = YEL; c.beginPath(); c.roundRect(W/2 - 120, Y + 56, Math.max(10, 240 * left / FEVER_MS), 10, 5); c.fill();
   }
   if (g.pop) {
     const e = (now - g.pop.t) / (g.pop.long ? 1300 : 650);
