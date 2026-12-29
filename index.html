@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>불끈! 낙지 자르기</title>
-<meta name="claude:search" content="휴대폰 세로 화면용 타이밍 게임. 옆에서 나오는 낙지다리의 노란 부분이 가운데 가위에 왔을 때 화면을 눌러 자르고, 자를수록 빨라진다. 폰번호와 닉네임으로 등록하면 1위부터 이어지는 순위표에 기록이 남는다. 빨간 바탕에 돌판과 낙지 캐릭터가 나오는 리듬·아케이드 게임.">
+<meta name="claude:search" content="휴대폰 세로 화면용 타이밍 게임. 옆에서 나오는 낙지다리의 색칠된 부분이 가운데 가위에 왔을 때 화면을 눌러 자르고, 자를수록 빨라진다. 폰번호와 닉네임으로 등록하면 1위부터 이어지는 순위표에 기록이 남는다. 빨간 바탕에 돌판과 낙지 캐릭터가 나오는 리듬·아케이드 게임.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="불끈! 낙지 자르기">
 <meta property="og:description" content="낙지다리를 타이밍 맞게 싹둑! 나는 몇 단계까지 갈까?">
@@ -56,7 +56,7 @@ label.f input{display:block;width:100%;margin-top:4px;height:48px;font:700 18px 
 ol{list-style:none;margin:0;padding:0 6px 0 0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 li{display:grid;grid-template-columns:34px 1fr auto;column-gap:6px;align-items:center;padding:4px 5px;border-radius:10px;font-weight:700}
 li+li{margin-top:2px}
-li .num{font-size:20px}
+li .num{font-size:20px}li small,.score small{font-size:14px;color:var(--ink);margin-left:5px}.boards li small{display:block;margin:0;font-size:13px;line-height:1;text-align:right}.boards li .num{line-height:1}.score small{display:block;margin:0}
 li .at{position:relative;display:flex;align-items:center;justify-content:center;height:30px;width:34px}li .crown{font-size:17px;padding-top:9px}li .crown svg{position:absolute;inset:0;width:34px;height:30px;z-index:-1}li{position:relative;z-index:0}
 li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li.top .num:not(.at){color:var(--red)}
@@ -68,7 +68,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #home .link,#homeFoot{color:#fff}
 #hud{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));text-align:center;color:#fff;pointer-events:none;display:none}
 #hud.on{display:block}
-#stage{font-size:64px;line-height:1;text-shadow:0 4px 0 var(--ink)}
+#pts{font-size:26px;line-height:1;margin-top:8px;color:var(--yellow);text-shadow:0 2px 0 var(--ink)}#stage{font-size:64px;line-height:1;text-shadow:0 4px 0 var(--ink)}
 #hint{font-weight:900;font-size:16px;color:var(--yellow)}
 #mute{position:absolute;right:8px;top:calc(5px + env(safe-area-inset-top));z-index:5;min-height:38px;padding:3px 8px;font-size:11px;font-weight:900;line-height:1.25;color:#fff;background:var(--ink);border-radius:12px}#mute b{display:block;font-size:13px;color:var(--yellow)}#mute.off{background:#fff;color:var(--ink)}#mute.off b{color:var(--red)}#mute::after{content:'';position:absolute;inset:-5px -8px -6px}
 #over{background:rgba(42,27,23,.72);gap:12px}
@@ -104,7 +104,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 <body>
 <div id="app">
   <canvas id="cv" aria-label="낙지다리 자르기 게임 화면"></canvas>
-  <div id="hud"><div id="stage" class="num">0단계</div><div id="hint">노란 부분이 가위에 오면 화면을 누르세요</div></div>
+  <div id="hud"><div id="stage" class="num">0단계</div><div id="pts" class="num">0점</div><div id="hint">초록 부분이 가위에 오면 화면을 누르세요<br>초록 3점, 주황 2점, 빨강 1점</div></div>
 
   <section class="screen" id="reg">
     <p class="brand">불끈낙지보쌈 송정점</p>
@@ -197,11 +197,11 @@ const store = {
 const local = {   // 체험판: 이 기기에만 저장
   db(){ return store.get('nakji.demo') || []; },
   board(token){
-    const all = this.db().filter(p => p.best > 0).sort((a,b) => b.best - a.best || a.at - b.at);
+    const all = this.db().filter(p => p.best > 0).sort((a,b) => b.best - a.best || (b.pts || 0) - (a.pts || 0) || a.at - b.at);
     const mine = this.db().find(p => p.token === token), i = all.findIndex(p => p.token === token);
-    all.forEach((p, n) => p.rank = n && all[n - 1].best === p.best ? all[n - 1].rank : n + 1);
-    return { ok:true, total:all.length, top:all.map(p => ({ nick:p.nick, best:p.best, rank:p.rank })),
-      me: mine ? { nick:mine.nick, best:mine.best, rank:i < 0 ? 0 : all[i].rank, pos:i + 1, left:Math.max(0, PLAYS - (mine.plays || 0)) } : null };
+    all.forEach((p, n) => p.rank = n && all[n - 1].best === p.best && (all[n - 1].pts || 0) === (p.pts || 0) ? all[n - 1].rank : n + 1);
+    return { ok:true, total:all.length, top:all.map(p => ({ nick:p.nick, best:p.best, pts:p.pts, rank:p.rank })),
+      me: mine ? { nick:mine.nick, best:mine.best, pts:mine.pts, rank:i < 0 ? 0 : all[i].rank, pos:i + 1, left:Math.max(0, PLAYS - (mine.plays || 0)) } : null };
   },
   register(d){
     const db = this.db(), key = d.phone;
@@ -221,7 +221,8 @@ const local = {   // 체험판: 이 기기에만 저장
   finish(d){
     const db = this.db(), p = db.find(p => p.token === d.token);
     if (!p) return { ok:false, code:'NO_PLAYER' };
-    if (d.stage > p.best) { p.best = d.stage; p.at = Date.now(); store.set('nakji.demo', db); }
+    const pts = d.taps.reduce((a, dt, i) => a + pointOf(dt, i + 1), 0);
+    if (d.stage > p.best || (d.stage && d.stage === p.best && pts > (p.pts || 0))) { p.best = d.stage; p.pts = pts; p.at = Date.now(); store.set('nakji.demo', db); }
     return this.board(d.token);
   }
 };
@@ -250,6 +251,7 @@ function row(rank, p, mine) {
   for (const [cls, t] of [['num at', rank], ['nm', p.nick], ['num', p.best + '단계']]) {
     const s = document.createElement('span'); s.className = cls; s.textContent = t; li.append(s);
   }
+  if (p.pts) { const s = document.createElement('small'); s.textContent = p.pts + '점'; li.lastChild.append(s); }
   li.firstChild.setAttribute('aria-label', rank + '등');
   if (rank <= 3) {        // 1등 금, 2등 은, 3등 동 왕관. 숫자는 왕관 안에
     li.firstChild.classList.add('crown');
@@ -459,9 +461,12 @@ const W = 390, LEG = 360, MID = LEG / 2, RUN = W / 2 + MID;
    그래서 이 숫자만 바꾸면 되고 Code.gs는 고치지 않아도 됩니다. */
 const PACE = .9;
 const speedAt = n => PACE * (220 + 26 * (n - 1));     // n번째 다리의 속도(단계마다 빨라짐)
-const zoneAt  = n => Math.max(44, 92 - 1.6 * (n - 1)); // 자를 수 있는 노란 부분의 폭
+const zoneAt  = n => Math.max(46, 92 - .5 * (n - 1));  // 자를 수 있는 색칠된 부분의 폭. 아주 조금씩 줄고 1단계의 절반에서 멈춤. 바꿀 때는 Code.gs의 zone_도 같이
+/* 자른 위치의 점수: 가운데 1/3(초록) 3점, 그 옆(주황) 2점, 바깥(빨강) 1점. dt는 서버로 보내는 누른 시각이고, Code.gs의 points_와 같은 계산입니다. */
+const pointOf = (dt, n) => { const off = Math.abs(RUN - speedAt(n) / PACE * dt / 1000), z = zoneAt(n); return off <= z / 6 ? 3 : off <= z / 3 ? 2 : 1; };
+const GREEN = '#2fb344', ORANGE = '#ff9a1f', RED = '#e8202f';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const g = { state:'idle', cuts:0, leg:null, legs:[], falling:[], pan:[], bits:[], snapAt:-1e9, shake:0, back:[], pop:null };
+const g = { state:'idle', cuts:0, pts:0, leg:null, legs:[], falling:[], pan:[], bits:[], snapAt:-1e9, shake:0, back:[], pop:null };
 let ticket = null, endTimer = 0, result = null;
 
 /* 20단계부터는 다리가 양쪽에서 함께 나옵니다. side: 한쪽에서 나오는 개수, beat: 다음 다리가 가위에 오는 간격(1000분의 1초).
@@ -504,8 +509,8 @@ async function startGame() {
     if (!s.ok) { btn.textContent = '연결 실패, 다시 누르기'; return; }
     ticket = s;
   }
-  Object.assign(g, { cuts:0, taps:[], falling:[], pan:[], bits:[], back:[], pop:null, shake:0 });
-  $('stage').textContent = '0단계'; $('hint').style.visibility = '';
+  Object.assign(g, { cuts:0, pts:0, taps:[], falling:[], pan:[], bits:[], back:[], pop:null, shake:0 });
+  $('stage').textContent = '0단계'; $('pts').textContent = '0점'; $('hint').style.visibility = '';
   show('game'); nextLeg(performance.now(), 900);
 }
 function tap(t) {
@@ -515,10 +520,11 @@ function tap(t) {
   if (Math.abs(off) > g.leg.z / 2 + 2) return fail(t, off > 0 ? '너무 빨랐어요!' : '조금 늦었어요!');
   g.taps.push(Math.round((t - g.leg.t0) * PACE * 10) / 10);   // 서버가 기록을 다시 계산해 볼 때 씀
   g.cuts++; $('stage').textContent = g.cuts + '단계'; if (g.cuts >= 3) $('hint').style.visibility = 'hidden';
-  const L = g.leg, perfect = Math.abs(off) < L.z * .16, zx = zoneX(t);
+  const L = g.leg, pt = pointOf(g.taps.at(-1), L.n), zx = zoneX(t);
+  g.pts += pt; $('pts').textContent = g.pts + '점';
   g.falling.push({ x:zx - L.dir * MID / 2, y:cutY() + L.dy, k:L.k, dir:L.dir, vx:-L.dir * 40, vy:-170, r:0, vr:-L.dir * 3, t });
   g.back.push({ zx, dir:L.dir, dy:L.dy, k:L.k, many:L.many, t });
-  g.pop = { text: perfect ? '완벽!' : ['싹둑!','좋아요!','불끈!'][g.cuts % 3], t, perfect };
+  g.pop = { text: `+${pt}점`, sub: ['아쉬워요', '좋아요!', '아주 좋아요!'][pt - 1], t, perfect: pt === 3, col: [RED, ORANGE, GREEN][pt - 1] };
   for (let i = 0; i < 12; i++) g.bits.push({ x:W / 2, y:cutY() + L.dy + (Math.random() - .5) * 30, vx:(Math.random() - .5) * 420, vy:-Math.random() * 380, t, r:3 + Math.random() * 5 });
   g.shake = t; snip(g.cuts); try { navigator.vibrate?.(18); } catch {}
   g.legs.shift();
@@ -530,9 +536,12 @@ function fail(t, why) {
   clearTimeout(endTimer); endTimer = setTimeout(gameOver, 950);
 }
 async function gameOver() {
-  result = { cuts:g.cuts, nick:me?.nick, rank:0 };
+  result = { cuts:g.cuts, pts:g.pts, nick:me?.nick, rank:0 };
   g.state = 'idle'; g.leg = null; g.legs = []; show('over');
-  const cuts = g.cuts, set = (now, rank, best) => { $('sNow').textContent = now; $('sRank').textContent = rank; $('sBest').textContent = best; };
+  const cuts = g.cuts, pts = g.pts, set = (now, rank, best, bestPts) => {
+    $('sNow').textContent = now; $('sRank').textContent = rank; $('sBest').textContent = best;
+    for (const [id, v] of [['sNow', pts], ['sBest', bestPts]]) if (v) { const s = document.createElement('small'); s.textContent = v + '점'; $(id).append(s); }
+  };
   set(cuts + '단계', me ? '…' : '-', me ? '…' : '-'); $('overMe').textContent = ''; msg('overList', '기록을 불러오는 중…');
   if (!me) return drawBoard('over', await api('board'));
   const sent = { token:me.token, gameId:ticket.gameId, stage:cuts, taps:g.taps }, why = $('why').textContent;
@@ -546,12 +555,12 @@ async function gameOver() {
     set(cuts + '단계', '-', '-'); $('why').textContent = '이번 기록은 저장되지 않았어요. ' + (r.error || '');
     return drawBoard('over', await api('board', { token:me.token }));
   }
-  set(cuts + '단계', r.me.rank ? r.me.rank + '위' : '-', r.me.best + '단계');
+  set(cuts + '단계', r.me.rank ? r.me.rank + '위' : '-', r.me.best + '단계', r.me.pts);
   const won = PRIZES.find(p => r.me.best >= p[0]), left = r.me.left;
   $('why').textContent = left < 1
     ? (won ? `${PLAYS}번 끝! ${won[1]} 상품권 당첨! 직원에게 보여주세요` : `${PLAYS}번 도전 끝! 최고 기록은 ${r.me.best}단계예요`)
     : (won ? `지금까지 ${won[1]} 상품권! ${left}번 더 할 수 있어요` : `${why} ${left}번 남았어요`);
-  result.rank = r.me.best === cuts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
+  result.rank = r.me.best === cuts && r.me.pts === pts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
   drawBoard('over', r);
 }
 $('cv').addEventListener('pointerdown', e => { e.preventDefault(); tap(e.timeStamp || performance.now()); });
@@ -609,8 +618,8 @@ function drawLeg(c, a, b, tx, dir, y, t, z) {
   for (let u = a; u <= b + 9; u += 9) c.lineTo(tx + dir * u, y + sway(u,t) + half(u) * .3);
   c.lineTo(tx + dir * b, y + 60); c.fill();
   if (z) {
-    const x = tx + dir * MID; c.fillStyle = YEL; c.fillRect(x - z/2, y - 40, z, 80);
-    c.fillStyle = '#f2b400'; c.fillRect(x - z/2, y + 5, z, 40);
+    const x = tx + dir * MID; for (const [col, w] of [[RED, z], [ORANGE, z * 2 / 3], [GREEN, z / 3]]) { c.fillStyle = col; c.fillRect(x - w/2, y - 40, w, 80); }
+    c.fillStyle = 'rgba(42,27,23,.16)'; c.fillRect(x - z/2, y + 5, z, 40);
     c.fillStyle = CREAM; c.fillRect(x - z/2 - 2, y - 40, 3, 80); c.fillRect(x + z/2 - 1, y - 40, 3, 80);
   }
   for (let u = 12; u < b; u += 9 + half(u) * .75) if (u > a + 4) {
@@ -691,7 +700,7 @@ function frame(now) {
     hero(c, W/2, (r.top - app.top) * k + h * .5 + 30 * s, s, now);
     return;
   }
-  // 화면을 그리는 순간에 노란 부분이 다 지나갔으면 실패
+  // 화면을 그리는 순간에 색칠된 부분이 다 지나갔으면 실패
   if (g.state === 'run' && now > g.leg.t0 && (zoneX(now) - W/2) * g.leg.dir < -(g.leg.z / 2 + 10)) fail(now, '낙지다리를 놓쳤어요!');
   const sh = calm ? 0 : Math.max(0, 1 - (now - g.shake) / 160) * 5; c.translate(sh * Math.sin(now), sh * Math.cos(now * 1.3));
   drawPan(c, now);
@@ -726,7 +735,9 @@ function frame(now) {
     if (e < 1) {
       c.save(); c.translate(W/2, y + 128 - (calm ? 0 : e * 26)); const s = calm ? 1 : Math.min(1, .5 + e * 5); c.scale(s,s); c.globalAlpha = Math.min(1, (1 - e) * 3);
       c.font = `${g.pop.perfect ? 50 : 38}px "Black Han Sans",sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round';
-      c.strokeStyle = INK; c.lineWidth = 10; c.strokeText(g.pop.text,0,0); c.fillStyle = g.pop.perfect ? YEL : '#fff'; c.fillText(g.pop.text,0,0); c.restore();
+      c.strokeStyle = g.pop.col ? '#fff' : INK; c.lineWidth = 10; c.strokeText(g.pop.text,0,0); c.fillStyle = g.pop.col || (g.pop.perfect ? YEL : '#fff'); c.fillText(g.pop.text,0,0);
+      if (g.pop.sub) { c.font = '900 20px "Noto Sans KR",sans-serif'; c.strokeStyle = INK; c.lineWidth = 6; c.strokeText(g.pop.sub,0,30); c.fillStyle = '#fff'; c.fillText(g.pop.sub,0,30); }
+      c.restore();
     }
   }
 }
@@ -750,7 +761,7 @@ function drawCard() {              // 1080x1350 게시물 사진
   c.beginPath(); c.roundRect(70,680,940,440,48); paint(c, CREAM, 12);
   put(result.nick ? `${result.nick}님의 기록` : '내 기록', 775, 56, INK);
   put(result.cuts + '단계', 960, 190, '#c8102e');
-  put(result.rank ? `지금 ${result.rank}위!` : '나보다 많이 자를 수 있어?', 1070, 66, INK);
+  put(result.rank ? `${result.pts}점, 지금 ${result.rank}위!` : '나보다 많이 자를 수 있어?', 1070, 66, INK);
   put(CALL, 1262, 84, YEL, undefined, 18);
   return k;
 }
