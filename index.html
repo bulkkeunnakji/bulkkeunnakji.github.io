@@ -467,8 +467,8 @@ const W = 390, LEG = 360, MID = LEG / 2, RUN = W / 2 + MID;
    그래서 이 숫자만 바꾸면 되고 Code.gs는 고치지 않아도 됩니다. */
 const PACE = .9;
 const baseAt = n => 220 + 26 * (n - 1);                // 서버가 기록을 검사할 때 쓰는 속도. 바꿀 때는 Code.gs도 같이
-// n번째 다리의 실제 속도. 19단계까지 조금씩 빨라지고, 양쪽에서 나오는 20단계대는 그대로, 두 개씩 나오는 30단계부터는 600에서 다시 아주 조금씩
-const speedAt = n => n < 20 ? PACE * baseAt(n) : n < 30 ? 620 : 600 + 5 * (n - 30);
+// n번째 다리의 실제 속도. 19단계까지 조금씩 빨라지고, 양쪽에서 나오는 20단계부터는 느리게, 40단계부터 다시 아주 조금씩
+const speedAt = n => n < 20 ? PACE * baseAt(n) : n < 30 ? 500 : n < 40 ? 480 : 480 + 5 * (n - 40);
 const zoneAt  = n => Math.max(46, 92 - .5 * (n - 1));  // 자를 수 있는 색칠된 부분의 폭. 아주 조금씩 줄고 1단계의 절반에서 멈춤. 바꿀 때는 Code.gs의 zone_도 같이
 /* 자른 위치의 점수: 전체 폭에서 가운데 50%(초록) 3점, 그 옆 15%씩(주황) 2점, 바깥 10%씩(빨강) 1점. dt는 서버로 보내는 누른 시각이고, Code.gs의 points_와 같은 계산입니다. */
 const pointOf = (dt, n) => { const off = Math.abs(RUN - baseAt(n) * dt / 1000), z = zoneAt(n); return off <= z * .25 ? 3 : off <= z * .4 ? 2 : 1; };
@@ -481,7 +481,7 @@ let ticket = null, endTimer = 0, result = null;
 
 /* 20단계부터는 다리가 양쪽에서 함께 나옵니다. side: 한쪽에서 나오는 개수, beat: 다음 다리가 가위에 오는 간격(1000분의 1초).
    오른쪽, 왼쪽 번갈아 일정한 박자로 오고, 한 다리를 자를 때마다 1단계입니다. */
-const WAVES = [[40, { side:3, beat:740 }], [30, { side:2, beat:780 }], [20, { side:1, beat:700 }]];
+const WAVES = [[40, { side:3, beat:940 }], [30, { side:2, beat:960 }], [20, { side:1, beat:900 }]];
 const waveAt = n => WAVES.find(w => n >= w[0])?.[1];
 const LANES = { 1:[0], 2:[-30, 30], 4:[-46, -14, 18, 50], 6:[-56, -34, -12, 12, 34, 56] };   // 겹쳐 보이지 않게 높이를 나눔
 const zoneX = (t, L = g.leg) => W / 2 + L.dir * (RUN - (t < L.t0 ? peekIn(t, L) : L.v * (t - L.t0) / 1000));
