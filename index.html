@@ -54,11 +54,12 @@ label.f input{display:block;width:100%;margin-top:4px;height:48px;font:700 18px 
 .rank h2{flex-wrap:wrap;margin:0 6px 6px 0;font-size:22px;display:flex;justify-content:space-between;align-items:baseline}
 .rank h2 span{font:700 13px 'Noto Sans KR',sans-serif}
 ol{list-style:none;margin:0;padding:0 6px 0 0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
-li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;padding:7px 5px;border-radius:10px;font-weight:700}
+li{display:grid;grid-template-columns:34px 1fr auto;column-gap:6px;align-items:center;padding:4px 5px;border-radius:10px;font-weight:700}
 li+li{margin-top:2px}
 li .num{font-size:20px}
+li .at{position:relative;display:flex;align-items:center;justify-content:center;height:30px;width:34px}li .crown{font-size:17px;padding-top:9px}li .crown svg{position:absolute;inset:0;width:34px;height:30px;z-index:-1}li{position:relative;z-index:0}
 li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li.top .num{color:var(--red)}
+li.top .num:not(.at){color:var(--red)}
 li.me{background:var(--yellow)}
 li.gap{display:block;text-align:center;padding:0}
 li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
@@ -93,10 +94,10 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #shareBox .link{font-size:16px;font-weight:700}#shareClose{color:#fff}
 #more{flex:none;margin:4px 6px 0 0;font-weight:900;font-size:16px;background:#ffe9c9;border-radius:10px}
 #allBox{z-index:7;background:rgba(42,27,23,.92);gap:14px}#allBox .main{flex:none}
-#enter{position:absolute;inset:0;z-index:20;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;background:var(--red);color:#fff}
-#enter img{width:min(78%,320px);height:auto}#enter .t{font-size:min(50px,12.5vw);line-height:1;text-shadow:0 4px 0 var(--ink)}
-#enter .go{font-size:26px;line-height:1;color:var(--ink);background:var(--yellow);border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:18px 26px;animation:beat .47s ease-in-out infinite alternate}
-@keyframes beat{to{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){#enter .go{animation:none}}
+#enter{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.2vh,20px);padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:var(--red);cursor:pointer}
+#enter img{height:min(27vh,230px);width:auto}#enter .panel{width:100%;padding:10px 12px}#enter h2{margin:0 0 4px;font-size:22px;text-align:center}
+#enter ol{padding:0;min-height:198px}#enter .main{flex:none;animation:beat .47s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){#enter .main{animation:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -165,7 +166,11 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   </section>
 
   <button id="mute" aria-label="소리 끄기"></button>
-  <button id="enter" type="button"><span class="t num">불끈! 낙지 자르기</span><img src="nakji.png" alt=""><span class="go num">화면을 눌러 입장!</span></button>
+  <div id="enter">
+    <p class="brand">불끈낙지보쌈 송정점</p><h1>불끈! 낙지 자르기</h1><img src="nakji.png" alt="">
+    <div class="panel"><h2>지금 1~5등</h2><ol id="enterList"></ol></div>
+    <button class="main num" type="button">게임 시작하기</button>
+  </div>
   <div id="demo" hidden>체험판: 기록이 이 기기에만 저장돼요</div>
 </div>
 
@@ -241,8 +246,13 @@ function show(name) {
 function msg(list, text) { const li = document.createElement('li'); li.className = 'msg'; li.textContent = text; $(list).replaceChildren(li); }
 function row(rank, p, mine) {
   const li = document.createElement('li'); if (mine) li.className = 'me'; if (rank <= 3) li.classList.add('top');
-  for (const [cls, t] of [['num', rank + '위'], ['nm', p.nick], ['num', p.best + '단계']]) {
+  for (const [cls, t] of [['num at', rank], ['nm', p.nick], ['num', p.best + '단계']]) {
     const s = document.createElement('span'); s.className = cls; s.textContent = t; li.append(s);
+  }
+  li.firstChild.setAttribute('aria-label', rank + '등');
+  if (rank <= 3) {        // 1등 금, 2등 은, 3등 동 왕관. 숫자는 왕관 안에
+    li.firstChild.classList.add('crown');
+    li.firstChild.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 36 32" aria-hidden="true"><path d="M4 28 2 9l9 7 7-13 7 13 9-7-2 19z" fill="${['#ffc21a', '#c9d0d8', '#d98a4e'][rank - 1]}" stroke="#2a1b17" stroke-width="2.6" stroke-linejoin="round"/></svg>`);
   }
   return li;
 }
@@ -269,10 +279,10 @@ function drawBoard(where, b) {
   $(list).replaceChildren(...rows);
   $(list).scrollTop = 0;
 }
-async function goHome(board) {
+async function goHome(board, wait) {
   show('home');
   drawLeft(null); $('switch').textContent = me ? '다른 번호로 하기' : '번호 등록하고 기록 남기기';
-  if (!board) { msg('homeList', '기록을 불러오는 중…'); board = await api('board', { token:me?.token }); }
+  if (!board) { msg('homeList', '기록을 불러오는 중…'); board = await (wait || api('board', { token:me?.token })); }
   drawBoard('home', board);
 }
 for (const ol of document.querySelectorAll('.prizes')) ol.append(...PRIZES.map(([at, won]) => {
@@ -431,11 +441,9 @@ function playMusic() {               // 화면을 처음 누른 뒤부터 계속
   });
 }
 for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => { if (!muted) { audio(); playMusic(); } });
-/* 열자마자 노래를 틀어 봅니다. 휴대폰이 막으면 입장 화면을 두고, 처음 누르는 순간 노래 맨 앞부터 나옵니다. */
-const enter = () => { $('enter').hidden = true; };
-$('enter').onclick = enter;
-if (muted) enter();
-else { audio(); playMusic(); if (ac) { const ok = () => { if (ac.state === 'running') enter(); }; ac.addEventListener('statechange', ok); ok(); } else enter(); }
+/* 열자마자 노래를 틀어 봅니다. 휴대폰이 막으면 첫 화면을 처음 누르는 순간 노래 맨 앞부터 나옵니다. */
+$('enter').onclick = () => { $('enter').hidden = true; };
+if (!muted) { audio(); playMusic(); }
 const snip = n => { tone(2600, 900, .05, 'square', .12); tone(3400, 1500, .05, 'square', .1, .05); tone(420 + Math.min(n, 24) * 22, 640 + Math.min(n, 24) * 30, .14, 'triangle', .25, .07); };
 const boo = () => { tone(330, 80, .5, 'sawtooth', .16); tone(240, 60, .6, 'square', .08, .06); };
 
@@ -768,7 +776,14 @@ $('direct').onclick = async () => {
 drawMute();
 if (!API_URL) { $('demo').hidden = false; $('app').classList.add('isdemo'); }
 resize();
-me ? goHome() : show('reg');
+const first = api('board', { token:me?.token });      // 첫 화면 순위: 1등부터 5등까지
+msg('enterList', '기록을 불러오는 중…');
+me ? goHome(null, first) : show('reg');
+first.then(b => {
+  const top = b.ok ? b.top.slice(0, 5) : [];
+  if (!top.length) return msg('enterList', b.ok ? '아직 기록이 없어요. 첫 1위에 도전하세요!' : '순위를 불러오지 못했어요.');
+  $('enterList').replaceChildren(...top.map((p, i) => row(p.rank, p, b.me?.pos === i + 1)));
+});
 requestAnimationFrame(frame);
 }
 </script>
