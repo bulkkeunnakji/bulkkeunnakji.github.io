@@ -466,7 +466,7 @@ let ticket = null, endTimer = 0, result = null;
 
 /* 20단계부터는 다리가 양쪽에서 함께 나옵니다. side: 한쪽에서 나오는 개수, beat: 다음 다리가 가위에 오는 간격(1000분의 1초).
    오른쪽, 왼쪽 번갈아 일정한 박자로 오고, 한 다리를 자를 때마다 1단계입니다. */
-const WAVES = [[40, { side:3, beat:330 }], [30, { side:2, beat:360 }], [20, { side:1, beat:400 }]];
+const WAVES = [[40, { side:3, beat:500 }], [30, { side:2, beat:540 }], [20, { side:1, beat:600 }]];
 const waveAt = n => WAVES.find(w => n >= w[0])?.[1];
 const LANES = { 1:[0], 2:[-30, 30], 4:[-46, -14, 18, 50], 6:[-56, -34, -12, 12, 34, 56] };   // 겹쳐 보이지 않게 높이를 나눔
 const zoneX = (t, L = g.leg) => W / 2 + L.dir * (RUN - (t < L.t0 ? peekIn(t, L) : L.v * (t - L.t0) / 1000));
