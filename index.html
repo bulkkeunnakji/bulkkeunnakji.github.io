@@ -97,8 +97,9 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #mute2{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;font-weight:900;font-size:17px;color:#fff;background:var(--ink);border-radius:23px}#mute2 svg{width:24px;height:24px}#mute2.off{background:#fff;color:var(--ink)}#app:has(#enter:not([hidden])) #mute{display:none}
 #enter>*{flex:none}#enter #mute2{min-height:44px}#enter img{flex:0 1 230px;min-height:0;max-width:80%;object-fit:contain}#enter .panel{width:100%;padding:10px 12px}#enter h2{margin:0 0 4px;font-size:22px;text-align:center}
 #enter ol{padding:0;min-height:198px}#enter .main{flex:none;animation:beat .47s ease-in-out infinite alternate}
-#legend{width:100%;padding:8px 10px 10px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:16px}#legend p{display:flex;gap:6px;margin:6px 0 0}#legend span{flex:1;padding:7px 0;border-radius:10px;color:#fff;font-weight:900;font-size:17px;white-space:nowrap}
-#enter{overflow-y:auto;justify-content:safe center}@media(max-height:720px){#enter{gap:8px}#enter ol{min-height:0}#enter li{min-height:0;padding-top:2px;padding-bottom:2px}#enter .panel{padding:6px 12px}#enter .main{min-height:60px;padding-top:8px;padding-bottom:8px}#enter .brand,#legend b{display:none}#legend{padding:6px}#legend p{margin:0}}@media(max-height:530px){#enter h1{font-size:28px}#enter .main{min-height:54px;padding-top:8px;padding-bottom:8px}}
+#legend{display:flex;gap:12px;margin:0;padding:4px 14px;background:#fff;color:var(--ink);border-radius:14px;font-size:13px;font-weight:700;white-space:nowrap}#legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:var(--c)}
+#enter .boards{width:100%;min-height:0}#enter .rank{flex:1;min-width:0;padding:10px 8px}#enter .prize{width:auto;flex:0 0 104px;padding:10px 6px;overflow:visible}#enter .prize ol{min-height:0}#enter .prize li{display:block;padding:2px;font-size:13px;line-height:1.2}#enter .prize .num{font-size:18px}
+#enter{overflow-y:auto;justify-content:safe center}@media(max-height:720px){#enter{gap:8px}#enter ol{min-height:0}#enter li{min-height:0;padding-top:2px;padding-bottom:2px}#enter .panel{padding:6px 12px}#enter .main{min-height:60px;padding-top:8px;padding-bottom:8px}#enter .brand{display:none}#enter .prize li{padding:0;line-height:1.15}#enter .rank,#enter .prize{padding:6px}}@media(max-height:530px){#enter h1{font-size:28px}#enter .main{min-height:54px;padding-top:8px;padding-bottom:8px}}
 @keyframes beat{to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){#enter .main{animation:none}}
 [hidden]{display:none!important}
 </style>
@@ -170,8 +171,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   <button id="mute" aria-label="소리 끄기"></button>
   <div id="enter">
     <p class="brand">불끈낙지보쌈 송정점</p><h1>불끈! 낙지 자르기</h1><img src="nakji.png" alt="">
-    <div class="panel"><h2>지금 1~5등</h2><ol id="enterList"></ol></div>
-    <div id="legend"><b>자른 색깔별 점수</b><p><span style="background:#1f8a35">초록 3점</span><span style="background:#ff9a1f;color:var(--ink)">주황 2점</span><span style="background:#e8202f">빨강 1점</span></p></div>
+    <div class="boards"><div class="panel rank"><h2>지금 1~5등</h2><ol id="enterList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
+    <p id="legend"><span style="--c:#2fb344">초록 3점</span><span style="--c:#ff9a1f">주황 2점</span><span style="--c:#e8202f">빨강 1점</span></p>
     <button class="main num" type="button">게임 시작하기</button>
     <button id="mute2" type="button"></button>
   </div>
@@ -582,23 +583,24 @@ document.addEventListener('visibilitychange', () => {    // 전화가 오거나 
 
 /* ---------- 그림 ---------- */
 const INK = '#2a1b17', SKIN = '#14100e', SKIN2 = '#33241d', COOKED = '#f39a5c', CREAM = '#fff5e8', YEL = '#ffd23f';
-const cv = $('cv'), cx = cv.getContext('2d'), bg = document.createElement('canvas');
+const cv = $('cv'), cx = cv.getContext('2d'), bg = document.createElement('canvas'), bgRed = document.createElement('canvas');   // 게임 중은 파랑, 등록과 메인 화면은 빨강
 let H = 800, S = 1;
 const cutY = () => H * .43;
 const panY = () => H - 92;
 function resize() {
   const r = $('app').getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
   if (!r.width || !r.height) return;
-  cv.width = bg.width = Math.round(r.width * dpr); cv.height = bg.height = Math.round(r.height * dpr);
+  cv.width = bg.width = bgRed.width = Math.round(r.width * dpr); cv.height = bg.height = bgRed.height = Math.round(r.height * dpr);
   S = cv.width / W; H = cv.height / S;
-  const c = bg.getContext('2d'); c.setTransform(S,0,0,S,0,0);
-  backdrop(c, W, H, 1);
+  const c = bg.getContext('2d'), c2 = bgRed.getContext('2d'); c.setTransform(S,0,0,S,0,0); c2.setTransform(S,0,0,S,0,0);
+  backdrop(c2, W, H, 1);
+  backdrop(c, W, H, 1, ['#1f6aa8','#1b6099','#17558a','#134a7a']);   // 게임 배경은 파랑: 낙지다리와 초록, 주황, 빨강이 잘 보이게
 }
 new ResizeObserver(resize).observe($('app'));
 
-function backdrop(c, w, h, k) {      // 아래로 갈수록 짙어지는 양념 물결
-  c.fillStyle = '#c8102e'; c.fillRect(0,0,w,h);
-  ['#c00f2b','#b50d28','#a90b25'].forEach((col, i) => {
+function backdrop(c, w, h, k, col = ['#c8102e','#c00f2b','#b50d28','#a90b25']) {      // 아래로 갈수록 짙어지는 양념 물결
+  c.fillStyle = col[0]; c.fillRect(0,0,w,h);
+  col.slice(1).forEach((col, i) => {
     const y = h * (.3 + i * .2); c.fillStyle = col; c.beginPath(); c.moveTo(0,h); c.lineTo(0,y);
     for (let x = 0; x <= w + 6 * k; x += 6 * k) c.lineTo(x, y + Math.sin(x / k * .024 + i * 2) * 20 * k);
     c.lineTo(w,h); c.fill();
@@ -703,7 +705,7 @@ let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  const c = cx, y = cutY(); c.setTransform(1,0,0,1,0,0); c.drawImage(bg,0,0); c.setTransform(S,0,0,S,0,0);
+  const c = cx, y = cutY(); c.setTransform(1,0,0,1,0,0); c.drawImage(screen === 'reg' || screen === 'home' ? bgRed : bg,0,0); c.setTransform(S,0,0,S,0,0);
   if (screen === 'reg' || screen === 'home') {
     const app = $('app').getBoundingClientRect(), r = $(screen).querySelector('.art').getBoundingClientRect(), k = W / app.width;
     const h = r.height * k, s = Math.min(1.25, h / 205);
