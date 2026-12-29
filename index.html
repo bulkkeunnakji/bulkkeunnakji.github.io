@@ -25,7 +25,7 @@ h1,h2,.big,button.main,.num{font-family:'Black Han Sans','Noto Sans KR',sans-ser
 .screen.on{display:flex}
 h1{margin:0;text-align:center;color:#fff;font-size:clamp(38px,12.5vw,58px);line-height:1.02;text-shadow:0 4px 0 var(--ink)}
 @media(min-width:480px){h1{font-size:58px}}
-.brand{text-align:center;color:var(--yellow);font-weight:900;font-size:15px;margin:2px 0}
+.brand{text-align:center;color:var(--yellow);font-weight:900;font-size:15px;margin:2px 0 8px}
 .art{flex:0 0 29%}
 #reg .art{flex-basis:22%}
 @media(max-height:760px){#home .art{flex-basis:16%}#home .main{padding:12px;margin-bottom:14px}#reg .art{flex-basis:12%}#reg .panel{padding:10px 14px 4px}#reg .f{margin-bottom:6px}#reg .f input{height:44px}#reg .agree{margin:0}#reg .main{padding:13px}}
@@ -70,8 +70,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #hud.on{display:block}
 #stage{font-size:64px;line-height:1;text-shadow:0 4px 0 var(--ink)}
 #hint{font-weight:900;font-size:16px;color:var(--yellow)}
-#mute{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top));width:44px;height:44px;z-index:5;color:#fff}
-#mute svg{width:26px;height:26px;display:block;margin:auto}
+#mute{position:absolute;right:8px;top:calc(5px + env(safe-area-inset-top));z-index:5;min-height:38px;padding:3px 8px;font-size:11px;font-weight:900;line-height:1.25;color:#fff;background:var(--ink);border-radius:12px}#mute b{display:block;font-size:13px;color:var(--yellow)}#mute.off{background:#fff;color:var(--ink)}#mute.off b{color:var(--red)}#mute::after{content:'';position:absolute;inset:-5px -8px -6px}
 #over{background:rgba(42,27,23,.72);gap:12px}
 #over .big{color:var(--yellow);font-size:66px;line-height:1;text-align:center;text-shadow:0 5px 0 var(--ink)}
 #why{word-break:keep-all;color:#fff;text-align:center;font-weight:700;margin:-6px 0 0}
@@ -324,16 +323,17 @@ $('goHome').onclick = () => goHome();
 
 /* ---------- 소리 ---------- */
 let ac, muted = !!store.get('nakji.mute');
-function drawMute() {
-  $('mute').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/>${muted
+function drawMute() {              // muted는 배경음악에만 적용되고 가위 소리 같은 효과음은 계속 남
+  const icon = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/>${muted
     ? '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4"/>'
     : '<path d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2.4"/>'}</svg>`;
-  $('mute').setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
-  $('mute2').innerHTML = $('mute').innerHTML + (muted ? '배경음악 켜기' : '배경음악 끄기'); $('mute2').classList.toggle('off', muted);
+  const now = muted ? '꺼짐' : '켜짐';
+  $('mute').innerHTML = `배경음악<b>${now}</b>`; $('mute2').innerHTML = `${icon}배경음악 ${now}`;
+  for (const id of ['mute', 'mute2']) { $(id).classList.toggle('off', muted); $(id).setAttribute('aria-label', `배경음악 ${now}, 누르면 ${muted ? '켜기' : '끄기'}`); }
 }
-$('mute').onclick = $('mute2').onclick = e => {       // 배경음악과 효과음을 함께 끄고 켬. 첫 화면에서 눌러도 게임으로 넘어가지 않음
+$('mute').onclick = $('mute2').onclick = e => {       // 배경음악만 끄고 켬. 첫 화면에서 눌러도 게임으로 넘어가지 않음
   e.stopPropagation(); muted = !muted; store.set('nakji.mute', muted); drawMute();
-  if (muted) { if (music) music.stop(); quiet?.pause(); } else { audio(); playMusic(); }
+  audio(); if (muted) { if (music) music.stop(); } else playMusic();
 };
 /* 아이폰은 무음 모드면 게임 소리를 막습니다. 영상, 음악 앱처럼 "재생용 소리"로 알려서 들리게 합니다.
    그 기능이 없는 예전 아이폰에서는 소리 없는 파일을 함께 틀어 같은 효과를 냅니다. */
@@ -353,7 +353,7 @@ function unlock() {
 }
 function audio() { try { unlock(); ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
 function tone(f0, f1, dur, type, vol, at = 0) {
-  if (muted || !ac) return;
+  if (!ac) return;
   const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
@@ -446,10 +446,10 @@ function playMusic() {               // 화면을 처음 누른 뒤부터 계속
     }, 60);
   });
 }
-for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, ev => { if (!muted && !ev.target.closest?.('#mute,#mute2')) { audio(); playMusic(); } });
+for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, ev => { if (!ev.target.closest?.('#mute,#mute2')) { audio(); playMusic(); } });
 /* 열자마자 노래를 틀어 봅니다. 휴대폰이 막으면 첫 화면을 처음 누르는 순간 노래 맨 앞부터 나옵니다. */
 $('enter').onclick = () => { $('enter').hidden = true; };
-if (!muted) { audio(); playMusic(); }
+audio(); playMusic();
 const snip = n => { tone(2600, 900, .05, 'square', .12); tone(3400, 1500, .05, 'square', .1, .05); tone(420 + Math.min(n, 24) * 22, 640 + Math.min(n, 24) * 30, .14, 'triangle', .25, .07); };
 const boo = () => { tone(330, 80, .5, 'sawtooth', .16); tone(240, 60, .6, 'square', .08, .06); };
 
@@ -461,14 +461,14 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const g = { state:'idle', cuts:0, leg:null, legs:[], falling:[], pan:[], bits:[], snapAt:-1e9, shake:0, back:[], pop:null };
 let ticket = null, endTimer = 0, result = null;
 
-/* 30단계부터는 다리가 양쪽에서 함께 나옵니다. side: 한쪽에서 나오는 개수, beat: 다음 다리가 가위에 오는 간격(1000분의 1초).
+/* 20단계부터는 다리가 양쪽에서 함께 나옵니다. side: 한쪽에서 나오는 개수, beat: 다음 다리가 가위에 오는 간격(1000분의 1초).
    오른쪽, 왼쪽 번갈아 일정한 박자로 오고, 한 다리를 자를 때마다 1단계입니다. */
-const WAVES = [[50, { side:3, beat:330 }], [40, { side:2, beat:360 }], [30, { side:1, beat:400 }]];
+const WAVES = [[40, { side:3, beat:330 }], [30, { side:2, beat:360 }], [20, { side:1, beat:400 }]];
 const waveAt = n => WAVES.find(w => n >= w[0])?.[1];
 const LANES = { 1:[0], 2:[-30, 30], 4:[-46, -14, 18, 50], 6:[-56, -34, -12, 12, 34, 56] };   // 겹쳐 보이지 않게 높이를 나눔
 const zoneX = (t, L = g.leg) => W / 2 + L.dir * (RUN - (t < L.t0 ? peekIn(t, L) : L.v * (t - L.t0) / 1000));
 const peekIn = (t, L) => L.many ? 46 * Math.max(0, Math.min(1, (t - L.born) / 160, (L.t0 - t) / 110)) * (calm ? 1 : .85 + .15 * Math.sin(t * .02 + L.n)) : 0;   // 차례를 기다리며 끝만 내밂, 나오기 직전 움찔
-function nextLeg(t, delay) {       // 다음 다리(30단계부터는 한 묶음)를 준비
+function nextLeg(t, delay) {       // 다음 다리(20단계부터는 한 묶음)를 준비
   const n = g.cuts + 1, w = waveAt(n);
   let dir = n <= 3 ? (n % 2 ? 1 : -1) : Math.random() < .5 ? 1 : -1, many = 1;
   if (w) {
@@ -555,7 +555,7 @@ $('cv').addEventListener('pointerdown', e => { e.preventDefault(); tap(e.timeSta
 addEventListener('keydown', e => { if (e.code === 'Space' && screen === 'game') { e.preventDefault(); if (!e.repeat) tap(e.timeStamp || performance.now()); } });
 document.addEventListener('visibilitychange', () => {    // 전화가 오거나 화면을 벗어났다 오면 그 다리부터 다시
   if (ac) document.hidden ? ac.suspend() : ac.resume();
-  if (quiet) document.hidden ? quiet.pause() : muted || quiet.play().catch(() => {});
+  if (quiet) document.hidden ? quiet.pause() : quiet.play().catch(() => {});
   if (document.hidden) { if (g.state === 'run') g.state = 'pause'; }
   else if (g.state === 'pause') nextLeg(performance.now(), 1200);
 });
