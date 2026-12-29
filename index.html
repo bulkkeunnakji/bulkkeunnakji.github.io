@@ -463,13 +463,15 @@ const boo = () => { tone(330, 80, .5, 'sawtooth', .16); tone(240, 60, .6, 'squar
 
 /* ---------- 게임 규칙 ---------- */
 const W = 390, LEG = 360, MID = LEG / 2, RUN = W / 2 + MID;
-/* 게임 빠르기: 1이 처음 속도, .9는 10% 느림. 서버(Code.gs)는 1 기준으로 기록을 검사하므로, 누른 시각도 PACE를 곱해 게임 시계로 바꿔 보냅니다.
+/* 게임 빠르기: 1이 처음 속도, .9는 10% 느림. 서버(Code.gs)는 1 기준으로 기록을 검사하므로, 누른 시각도 그 속도에 맞게 바꿔 보냅니다.
    그래서 이 숫자만 바꾸면 되고 Code.gs는 고치지 않아도 됩니다. */
 const PACE = .9;
-const speedAt = n => PACE * (220 + 26 * (n - 1));     // n번째 다리의 속도(단계마다 빨라짐)
+const baseAt = n => 220 + 26 * (n - 1);                // 서버가 기록을 검사할 때 쓰는 속도. 바꿀 때는 Code.gs도 같이
+// n번째 다리의 실제 속도. 19단계까지 조금씩 빨라지고, 양쪽에서 나오는 20단계대는 그대로, 두 개씩 나오는 30단계부터는 600에서 다시 아주 조금씩
+const speedAt = n => n < 20 ? PACE * baseAt(n) : n < 30 ? 620 : 600 + 5 * (n - 30);
 const zoneAt  = n => Math.max(46, 92 - .5 * (n - 1));  // 자를 수 있는 색칠된 부분의 폭. 아주 조금씩 줄고 1단계의 절반에서 멈춤. 바꿀 때는 Code.gs의 zone_도 같이
 /* 자른 위치의 점수: 전체 폭에서 가운데 50%(초록) 3점, 그 옆 15%씩(주황) 2점, 바깥 10%씩(빨강) 1점. dt는 서버로 보내는 누른 시각이고, Code.gs의 points_와 같은 계산입니다. */
-const pointOf = (dt, n) => { const off = Math.abs(RUN - speedAt(n) / PACE * dt / 1000), z = zoneAt(n); return off <= z * .25 ? 3 : off <= z * .4 ? 2 : 1; };
+const pointOf = (dt, n) => { const off = Math.abs(RUN - baseAt(n) * dt / 1000), z = zoneAt(n); return off <= z * .25 ? 3 : off <= z * .4 ? 2 : 1; };
 /* 불끈 타임: 초록(3점)을 10번 연속 자르면 10초 동안 점수 2배. 끝나면 다시 10번부터. Code.gs의 points_와 같은 계산입니다. */
 const FEVER_NEED = 10, FEVER_MS = 10000;
 const GREEN = '#2fb344', ORANGE = '#ff9a1f', RED = '#e8202f';
@@ -479,7 +481,7 @@ let ticket = null, endTimer = 0, result = null;
 
 /* 20단계부터는 다리가 양쪽에서 함께 나옵니다. side: 한쪽에서 나오는 개수, beat: 다음 다리가 가위에 오는 간격(1000분의 1초).
    오른쪽, 왼쪽 번갈아 일정한 박자로 오고, 한 다리를 자를 때마다 1단계입니다. */
-const WAVES = [[40, { side:3, beat:500 }], [30, { side:2, beat:540 }], [20, { side:1, beat:600 }]];
+const WAVES = [[40, { side:3, beat:740 }], [30, { side:2, beat:780 }], [20, { side:1, beat:700 }]];
 const waveAt = n => WAVES.find(w => n >= w[0])?.[1];
 const LANES = { 1:[0], 2:[-30, 30], 4:[-46, -14, 18, 50], 6:[-56, -34, -12, 12, 34, 56] };   // 겹쳐 보이지 않게 높이를 나눔
 const zoneX = (t, L = g.leg) => W / 2 + L.dir * (RUN - (t < L.t0 ? peekIn(t, L) : L.v * (t - L.t0) / 1000));
@@ -495,7 +497,7 @@ function nextLeg(t, delay) {       // 다음 다리(20단계부터는 한 묶음
   }
   const lanes = LANES[many] || [0], hit = t + delay + RUN / speedAt(n) * 1000;    // 첫 다리가 가위에 오는 때
   g.legs = Array.from({ length:many }, (_, i) => {
-    const m = n + i, v = speedAt(m), L = { n:m, v, z:zoneAt(m), dir, many: many > 1, born:t + 120, t0: hit + i * (w ? w.beat / PACE : 0) - RUN / v * 1000,
+    const m = n + i, v = speedAt(m), L = { n:m, v, z:zoneAt(m), dir, many: many > 1, born:t + 120, t0: hit + i * (w ? w.beat : 0) - RUN / v * 1000,
       dy: many > 1 ? lanes[i] : 0, k: many > 4 ? .62 : many > 2 ? .76 : many > 1 ? .9 : 1 };
     dir = -dir; return L;
   });
@@ -526,7 +528,7 @@ function tap(t) {
   g.snapAt = t;
   const off = (zoneX(t) - W / 2) * g.leg.dir;        // 양수면 아직 덜 옴, 음수면 지나감
   if (Math.abs(off) > g.leg.z / 2 + 2) return fail(t, off > 0 ? '너무 빨랐어요!' : '조금 늦었어요!');
-  g.taps.push(Math.round((t - g.leg.t0) * PACE * 10) / 10);   // 서버가 기록을 다시 계산해 볼 때 씀
+  g.taps.push(Math.round((t - g.leg.t0) * speedAt(g.leg.n) / baseAt(g.leg.n) * 10) / 10);   // 서버가 기록을 다시 계산해 볼 때 씀
   g.cuts++; $('stage').textContent = g.cuts + '단계'; if (g.cuts >= 3) $('hint').style.visibility = 'hidden';
   const L = g.leg, pt = pointOf(g.taps.at(-1), L.n), zx = zoneX(t);
   const at = Math.round(t - g.begin), hot = at <= g.fever, got = hot ? pt * 2 : pt; g.times.push(at);
