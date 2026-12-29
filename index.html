@@ -221,7 +221,7 @@ const local = {   // 체험판: 이 기기에만 저장
   finish(d){
     const db = this.db(), p = db.find(p => p.token === d.token);
     if (!p) return { ok:false, code:'NO_PLAYER' };
-    const pts = d.taps.reduce((a, dt, i) => a + pointOf(dt, i + 1), 0);
+    const pts = d.pts;
     if (d.stage > p.best || (d.stage && d.stage === p.best && pts > (p.pts || 0))) { p.best = d.stage; p.pts = pts; p.at = Date.now(); store.set('nakji.demo', db); }
     return this.board(d.token);
   }
@@ -453,6 +453,7 @@ for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, ev => { 
 $('enter').onclick = () => { $('enter').hidden = true; };
 audio(); playMusic();
 const snip = n => { tone(2600, 900, .05, 'square', .12); tone(3400, 1500, .05, 'square', .1, .05); tone(420 + Math.min(n, 24) * 22, 640 + Math.min(n, 24) * 30, .14, 'triangle', .25, .07); };
+const feverSound = () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f * 1.02, .16, 'square', .12, i * .07));
 const boo = () => { tone(330, 80, .5, 'sawtooth', .16); tone(240, 60, .6, 'square', .08, .06); };
 
 /* ---------- 게임 규칙 ---------- */
@@ -464,9 +465,11 @@ const speedAt = n => PACE * (220 + 26 * (n - 1));     // n번째 다리의 속�
 const zoneAt  = n => Math.max(46, 92 - .5 * (n - 1));  // 자를 수 있는 색칠된 부분의 폭. 아주 조금씩 줄고 1단계의 절반에서 멈춤. 바꿀 때는 Code.gs의 zone_도 같이
 /* 자른 위치의 점수: 가운데 1/3(초록) 3점, 그 옆(주황) 2점, 바깥(빨강) 1점. dt는 서버로 보내는 누른 시각이고, Code.gs의 points_와 같은 계산입니다. */
 const pointOf = (dt, n) => { const off = Math.abs(RUN - speedAt(n) / PACE * dt / 1000), z = zoneAt(n); return off <= z / 6 ? 3 : off <= z / 3 ? 2 : 1; };
+/* 불끈 타임: 초록(3점)을 10번 연속 자르면 10초 동안 점수 2배. 끝나면 다시 10번부터. Code.gs의 points_와 같은 계산입니다. */
+const FEVER_NEED = 10, FEVER_MS = 10000;
 const GREEN = '#2fb344', ORANGE = '#ff9a1f', RED = '#e8202f';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const g = { state:'idle', cuts:0, pts:0, leg:null, legs:[], falling:[], pan:[], bits:[], snapAt:-1e9, shake:0, back:[], pop:null };
+const g = { state:'idle', cuts:0, pts:0, streak:0, fever:-1, times:[], begin:0, leg:null, legs:[], falling:[], pan:[], bits:[], snapAt:-1e9, shake:0, back:[], pop:null };
 let ticket = null, endTimer = 0, result = null;
 
 /* 20단계부터는 다리가 양쪽에서 함께 나옵니다. side: 한쪽에서 나오는 개수, beat: 다음 다리가 가위에 오는 간격(1000분의 1초).
@@ -509,7 +512,7 @@ async function startGame() {
     if (!s.ok) { btn.textContent = '연결 실패, 다시 누르기'; return; }
     ticket = s;
   }
-  Object.assign(g, { cuts:0, pts:0, taps:[], falling:[], pan:[], bits:[], back:[], pop:null, shake:0 });
+  Object.assign(g, { cuts:0, pts:0, streak:0, fever:-1, times:[], begin:performance.now(), taps:[], falling:[], pan:[], bits:[], back:[], pop:null, shake:0 });
   $('stage').textContent = '0단계'; $('pts').textContent = '0점'; $('hint').style.visibility = '';
   show('game'); nextLeg(performance.now(), 900);
 }
@@ -521,10 +524,12 @@ function tap(t) {
   g.taps.push(Math.round((t - g.leg.t0) * PACE * 10) / 10);   // 서버가 기록을 다시 계산해 볼 때 씀
   g.cuts++; $('stage').textContent = g.cuts + '단계'; if (g.cuts >= 3) $('hint').style.visibility = 'hidden';
   const L = g.leg, pt = pointOf(g.taps.at(-1), L.n), zx = zoneX(t);
-  g.pts += pt; $('pts').textContent = g.pts + '점';
+  const at = Math.round(t - g.begin), hot = at <= g.fever, got = hot ? pt * 2 : pt; g.times.push(at);
+  if (!hot && (g.streak = pt === 3 ? g.streak + 1 : 0) === FEVER_NEED) { g.streak = 0; g.fever = at + FEVER_MS; feverSound(); }
+  g.pts += got; $('pts').textContent = g.pts + '점';
   g.falling.push({ x:zx - L.dir * MID / 2, y:cutY() + L.dy, k:L.k, dir:L.dir, vx:-L.dir * 40, vy:-170, r:0, vr:-L.dir * 3, t });
   g.back.push({ zx, dir:L.dir, dy:L.dy, k:L.k, many:L.many, t });
-  g.pop = { text: `+${pt}점`, sub: ['아쉬워요', '좋아요!', '아주 좋아요!'][pt - 1], t, perfect: pt === 3, col: [RED, ORANGE, GREEN][pt - 1] };
+  g.pop = { text: `+${got}점`, sub: ['아쉬워요', '좋아요!', '아주 좋아요!'][pt - 1], t, perfect: pt === 3, col: [RED, ORANGE, GREEN][pt - 1] };
   for (let i = 0; i < 12; i++) g.bits.push({ x:W / 2, y:cutY() + L.dy + (Math.random() - .5) * 30, vx:(Math.random() - .5) * 420, vy:-Math.random() * 380, t, r:3 + Math.random() * 5 });
   g.shake = t; snip(g.cuts); try { navigator.vibrate?.(18); } catch {}
   g.legs.shift();
@@ -544,7 +549,7 @@ async function gameOver() {
   };
   set(cuts + '단계', me ? '…' : '-', me ? '…' : '-'); $('overMe').textContent = ''; msg('overList', '기록을 불러오는 중…');
   if (!me) return drawBoard('over', await api('board'));
-  const sent = { token:me.token, gameId:ticket.gameId, stage:cuts, taps:g.taps }, why = $('why').textContent;
+  const sent = { token:me.token, gameId:ticket.gameId, stage:cuts, taps:g.taps, times:g.times, pts }, why = $('why').textContent;
   $('again').disabled = true;                              // 저장이 끝난 뒤에 다음 판
   let r = await api('finish', sent);
   for (let i = 0; i < 2 && r.code === 'NET'; i++) r = await api('finish', sent);
@@ -662,9 +667,11 @@ function flame(c, x, y, h, w, col) {
   c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x - w, y - h*.5, x - w*.1, y - h); c.quadraticCurveTo(x + w*.25, y - h*.55, x + w*.7, y - h*.62);
   c.quadraticCurveTo(x + w*1.15, y - h*.2, x + w, y); c.closePath(); c.fillStyle = col; c.fill();
 }
+const feverLeft = t => g.fever > 0 && (g.state === 'run' || g.state === 'fail') ? g.fever - ((g.state === 'fail' ? g.stop : t) - g.begin) : 0;
 function drawPan(c, t) {
-  const y = panY(), hot = 1 + Math.min(g.cuts, 30) / 45;
-  for (const [n, col, k] of [[11,'#ff7a1a',1],[10,YEL,.62]]) for (let i = 0; i < n; i++) {
+  const y = panY(), fever = feverLeft(t) > 0, beat = calm ? .5 : .5 + .5 * Math.sin(t * .0145), hot = (1 + Math.min(g.cuts, 30) / 45) * (fever ? 1.25 + .35 * beat : 1);
+  if (fever) { const gl = c.createLinearGradient(0, H, 0, H - 330); gl.addColorStop(0, `rgba(255,210,63,${.55 + .35 * beat})`); gl.addColorStop(1, 'rgba(255,122,26,0)'); c.fillStyle = gl; c.fillRect(0, H - 330, W, 330); }
+  for (const [n, col, k] of [[11,'#ff7a1a',1],[10,fever && beat > .5 ? '#fff6c9' : YEL,.62]]) for (let i = 0; i < n; i++) {
     const x = 8 + i * (W - 16) / (n - 1), fl = calm ? .85 : .8 + .2 * Math.sin(t * .011 + i * 2.1);
     flame(c, x, H + 4, 122 * k * fl * hot, 25 * k + 5, col);
   }
@@ -730,6 +737,14 @@ function frame(now) {
     b.vy += 1100 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
     ell(c, b.x, b.y, b.r * (1 - e), b.r * (1 - e)); c.fillStyle = b.red ? '#ea5426' : YEL; c.fill(); return true;
   });
+  const left = feverLeft(now);
+  if (left > 0) {                                      // 불끈 타임: 가운데에 남은 시간
+    const Y = Math.min(y + 214, panY() - 74), n = Math.ceil(left / 1000), k = calm ? 1 : 1 + .12 * Math.max(0, 1 - (n * 1000 - left) / 200);
+    c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK;
+    c.font = '30px "Black Han Sans",sans-serif'; c.lineWidth = 9; c.strokeText('불끈 타임! 점수 2배', W/2, Y - 34); c.fillStyle = YEL; c.fillText('불끈 타임! 점수 2배', W/2, Y - 34);
+    c.save(); c.translate(W/2, Y + 22); c.scale(k, k); c.font = '56px "Black Han Sans",sans-serif'; c.lineWidth = 12; c.strokeText(n, 0, 0); c.fillStyle = '#fff'; c.fillText(n, 0, 0); c.restore();
+    c.fillStyle = INK; c.beginPath(); c.roundRect(W/2 - 104, Y + 32, 208, 14, 7); c.fill(); c.fillStyle = YEL; c.beginPath(); c.roundRect(W/2 - 101, Y + 35, Math.max(8, 202 * left / FEVER_MS), 8, 4); c.fill();
+  }
   if (g.pop) {
     const e = (now - g.pop.t) / (g.pop.long ? 1300 : 650);
     if (e < 1) {
