@@ -95,7 +95,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #more{flex:none;margin:4px 6px 0 0;font-weight:900;font-size:16px;background:#ffe9c9;border-radius:10px}
 #allBox{z-index:7;background:rgba(42,27,23,.92);gap:14px}#allBox .main{flex:none}
 #enter{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.2vh,20px);padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:var(--red);cursor:pointer}
-#enter img{height:min(24vh,230px);width:auto}#enter .panel{width:100%;padding:10px 12px}#enter h2{margin:0 0 4px;font-size:22px;text-align:center}
+#mute2{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;font-weight:900;font-size:17px;color:#fff;background:var(--ink);border-radius:23px}#mute2 svg{width:24px;height:24px}#mute2.off{background:#fff;color:var(--ink)}#app:has(#enter:not([hidden])) #mute{display:none}
+#enter>*{flex:none}#enter #mute2{min-height:44px}#enter img{flex:0 1 230px;min-height:0;max-width:80%;object-fit:contain}#enter .panel{width:100%;padding:10px 12px}#enter h2{margin:0 0 4px;font-size:22px;text-align:center}
 #enter ol{padding:0;min-height:198px}#enter .main{flex:none;animation:beat .47s ease-in-out infinite alternate}
 @keyframes beat{to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){#enter .main{animation:none}}
 [hidden]{display:none!important}
@@ -170,6 +171,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <p class="brand">불끈낙지보쌈 송정점</p><h1>불끈! 낙지 자르기</h1><img src="nakji.png" alt="">
     <div class="panel"><h2>지금 1~5등</h2><ol id="enterList"></ol></div>
     <button class="main num" type="button">게임 시작하기</button>
+    <button id="mute2" type="button"></button>
   </div>
   <div id="demo" hidden>체험판: 기록이 이 기기에만 저장돼요</div>
 </div>
@@ -327,8 +329,12 @@ function drawMute() {
     ? '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4"/>'
     : '<path d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2.4"/>'}</svg>`;
   $('mute').setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  $('mute2').innerHTML = $('mute').innerHTML + (muted ? '배경음악 켜기' : '배경음악 끄기'); $('mute2').classList.toggle('off', muted);
 }
-$('mute').onclick = () => { muted = !muted; store.set('nakji.mute', muted); drawMute(); if (muted) { if (music) music.stop(); quiet?.pause(); } };
+$('mute').onclick = $('mute2').onclick = e => {       // 배경음악과 효과음을 함께 끄고 켬. 첫 화면에서 눌러도 게임으로 넘어가지 않음
+  e.stopPropagation(); muted = !muted; store.set('nakji.mute', muted); drawMute();
+  if (muted) { if (music) music.stop(); quiet?.pause(); } else { audio(); playMusic(); }
+};
 /* 아이폰은 무음 모드면 게임 소리를 막습니다. 영상, 음악 앱처럼 "재생용 소리"로 알려서 들리게 합니다.
    그 기능이 없는 예전 아이폰에서는 소리 없는 파일을 함께 틀어 같은 효과를 냅니다. */
 const oldIOS = !navigator.audioSession && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -440,7 +446,7 @@ function playMusic() {               // 화면을 처음 누른 뒤부터 계속
     }, 60);
   });
 }
-for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => { if (!muted) { audio(); playMusic(); } });
+for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, ev => { if (!muted && !ev.target.closest?.('#mute,#mute2')) { audio(); playMusic(); } });
 /* 열자마자 노래를 틀어 봅니다. 휴대폰이 막으면 첫 화면을 처음 누르는 순간 노래 맨 앞부터 나옵니다. */
 $('enter').onclick = () => { $('enter').hidden = true; };
 if (!muted) { audio(); playMusic(); }
