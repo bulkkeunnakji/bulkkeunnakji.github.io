@@ -67,8 +67,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 .row{display:flex;gap:10px;justify-content:space-between}
 #home .link,#homeFoot{color:#fff}
 #hud{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));text-align:center;color:#fff;pointer-events:none;display:none}
-#hud.on{display:block}
-#pts{font-size:26px;line-height:1;margin-top:8px;color:var(--yellow);text-shadow:0 2px 0 var(--ink)}#stage{font-size:64px;line-height:1;text-shadow:0 4px 0 var(--ink)}
+#hud.on{display:flex}
+#hud{flex-direction:column}#hud>*{align-self:center}#stage{order:1;font-size:26px;line-height:1;margin-top:8px;color:var(--yellow);text-shadow:0 2px 0 var(--ink)}#hint{order:2}#pts{font-size:64px;line-height:1;text-shadow:0 4px 0 var(--ink)}
 #hint{font-weight:900;font-size:16px;color:var(--yellow)}
 #mute{position:absolute;right:8px;top:calc(5px + env(safe-area-inset-top));z-index:5;min-height:38px;padding:3px 8px;font-size:11px;font-weight:900;line-height:1.25;color:#fff;background:var(--ink);border-radius:12px}#mute b{display:block;font-size:13px;color:var(--yellow)}#mute.off{background:#fff;color:var(--ink)}#mute.off b{color:var(--red)}#mute::after{content:'';position:absolute;inset:-5px -8px -6px}
 #over{background:rgba(42,27,23,.72);gap:12px}
@@ -131,7 +131,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <div class="art"></div>
     <button class="main" id="play">게임 시작</button>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 기록 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 점수 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -139,12 +139,12 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <div class="big">실패!</div>
     <p id="why"></p>
     <div class="panel score">
-      <div>이번 기록<span class="num" id="sNow"></span></div>
+      <div>이번 점수<span class="num" id="sNow"></span></div>
       <div>내 순위<span class="num hot" id="sRank"></span></div>
-      <div>최고 기록<span class="num" id="sBest"></span></div>
+      <div>최고 점수<span class="num" id="sBest"></span></div>
     </div>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 기록 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 점수 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -183,8 +183,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 /* ===== 설정: 구글 앱스 스크립트 웹앱 주소를 넣으면 모든 손님의 기록이 함께 저장됩니다. 비워 두면 체험판입니다. ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzbcFzNgKlOYuaLwLcvj9eRm-QPBgFgIZebyDplumPwryzsthckdTvfX_4-UosranTLuw/exec';
 
-/* ===== 단계별 상품권: 바꿀 때는 Code.gs의 PRIZES도 같이 바꿔 주세요. ===== */
-const PRIZES = [[50,'10만원'], [45,'5만원'], [40,'3만원'], [35,'3천원'], [30,'1천원']];
+/* ===== 점수별 상품권: 바꿀 때는 Code.gs의 PRIZES도 같이 바꿔 주세요. ===== */
+const PRIZES = [[130,'10만원'], [110,'5만원'], [95,'3만원'], [60,'3천원'], [25,'1천원']];
 
 /* ===== 번호 하나당 할 수 있는 횟수: 바꿀 때는 Code.gs의 PLAYS와 위쪽 안내문(번호당 10번)도 같이 바꿔 주세요. ===== */
 const PLAYS = 10;
@@ -200,9 +200,9 @@ const store = {
 const local = {   // 체험판: 이 기기에만 저장
   db(){ return store.get('nakji.demo') || []; },
   board(token){
-    const all = this.db().filter(p => p.best > 0).sort((a,b) => b.best - a.best || (b.pts || 0) - (a.pts || 0) || a.at - b.at);
+    const all = this.db().filter(p => p.pts > 0).sort((a,b) => b.pts - a.pts || a.at - b.at);
     const mine = this.db().find(p => p.token === token), i = all.findIndex(p => p.token === token);
-    all.forEach((p, n) => p.rank = n && all[n - 1].best === p.best && (all[n - 1].pts || 0) === (p.pts || 0) ? all[n - 1].rank : n + 1);
+    all.forEach((p, n) => p.rank = n && all[n - 1].pts === p.pts ? all[n - 1].rank : n + 1);
     return { ok:true, total:all.length, top:all.map(p => ({ nick:p.nick, best:p.best, pts:p.pts, rank:p.rank })),
       me: mine ? { nick:mine.nick, best:mine.best, pts:mine.pts, rank:i < 0 ? 0 : all[i].rank, pos:i + 1, left:Math.max(0, PLAYS - (mine.plays || 0)) } : null };
   },
@@ -225,7 +225,7 @@ const local = {   // 체험판: 이 기기에만 저장
     const db = this.db(), p = db.find(p => p.token === d.token);
     if (!p) return { ok:false, code:'NO_PLAYER' };
     const pts = d.pts;
-    if (d.stage > p.best || (d.stage && d.stage === p.best && pts > (p.pts || 0))) { p.best = d.stage; p.pts = pts; p.at = Date.now(); store.set('nakji.demo', db); }
+    if (pts > (p.pts || 0)) { p.best = d.stage; p.pts = pts; p.at = Date.now(); store.set('nakji.demo', db); }
     return this.board(d.token);
   }
 };
@@ -251,10 +251,10 @@ function show(name) {
 function msg(list, text) { const li = document.createElement('li'); li.className = 'msg'; li.textContent = text; $(list).replaceChildren(li); }
 function row(rank, p, mine) {
   const li = document.createElement('li'); if (mine) li.className = 'me'; if (rank <= 3) li.classList.add('top');
-  for (const [cls, t] of [['num at', rank], ['nm', p.nick], ['num', p.best + '단계']]) {
+  for (const [cls, t] of [['num at', rank], ['nm', p.nick], ['num', p.pts + '점']]) {
     const s = document.createElement('span'); s.className = cls; s.textContent = t; li.append(s);
   }
-  if (p.pts) { const s = document.createElement('small'); s.textContent = p.pts + '점'; li.lastChild.append(s); }
+  if (p.best) { const s = document.createElement('small'); s.textContent = p.best + '단계'; li.lastChild.append(s); }
   li.firstChild.setAttribute('aria-label', rank + '등');
   if (rank <= 3) {        // 1등 금, 2등 은, 3등 동 왕관. 숫자는 왕관 안에
     li.firstChild.classList.add('crown');
@@ -273,7 +273,7 @@ function drawBoard(where, b) {
   const list = where + 'List', top = where === 'home' ? (b.top || []).slice(0, HOME_TOP) : b.top;   // 메인은 10등까지, 나머지는 더보기
   if (!b.ok) { msg(list, b.error || '기록을 불러오지 못했어요.'); $(where + 'Me').textContent = ''; return; }
   drawLeft(b.me);
-  const got = b.me ? PRIZES.findIndex(p => b.me.best >= p[0]) : -1;
+  const got = b.me ? PRIZES.findIndex(p => b.me.pts >= p[0]) : -1;
   document.querySelectorAll('.prizes li').forEach((li, i) => li.classList.toggle('got', i % PRIZES.length === got));
   $(where + 'Me').textContent = b.me ? (b.me.rank ? `${b.me.nick} ${b.me.rank}위 / ${b.total}명` : b.me.nick) : '';
   if (!top.length) return msg(list, '아직 기록이 없어요. 첫 1위에 도전하세요!');
@@ -292,7 +292,7 @@ async function goHome(board, wait) {
   drawBoard('home', board);
 }
 for (const ol of document.querySelectorAll('.prizes')) ol.append(...PRIZES.map(([at, won]) => {
-  const li = document.createElement('li'), b = document.createElement('span'); b.className = 'num'; b.textContent = won; li.append(at + '단계', b); return li;
+  const li = document.createElement('li'), b = document.createElement('span'); b.className = 'num'; b.textContent = won; li.append(at + '점', b); return li;
 }));
 $('more').onclick = async () => {       // 지금까지 한 사람 모두
   $('allBox').classList.add('on'); $('allMe').textContent = ''; msg('allList', '기록을 불러오는 중…');
@@ -546,11 +546,11 @@ function fail(t, why) {
 async function gameOver() {
   result = { cuts:g.cuts, pts:g.pts, nick:me?.nick, rank:0 };
   g.state = 'idle'; g.leg = null; g.legs = []; show('over');
-  const cuts = g.cuts, pts = g.pts, set = (now, rank, best, bestPts) => {
+  const cuts = g.cuts, pts = g.pts, set = (now, rank, best, bestCuts) => {
     $('sNow').textContent = now; $('sRank').textContent = rank; $('sBest').textContent = best;
-    for (const [id, v] of [['sNow', pts], ['sBest', bestPts]]) if (v) { const s = document.createElement('small'); s.textContent = v + '점'; $(id).append(s); }
+    for (const [id, v] of [['sNow', cuts], ['sBest', bestCuts]]) if (v) { const s = document.createElement('small'); s.textContent = v + '단계'; $(id).append(s); }
   };
-  set(cuts + '단계', me ? '…' : '-', me ? '…' : '-'); $('overMe').textContent = ''; msg('overList', '기록을 불러오는 중…');
+  set(pts + '점', me ? '…' : '-', me ? '…' : '-'); $('overMe').textContent = ''; msg('overList', '기록을 불러오는 중…');
   if (!me) return drawBoard('over', await api('board'));
   const sent = { token:me.token, gameId:ticket.gameId, stage:cuts, taps:g.taps, times:g.times, pts }, why = $('why').textContent;
   $('again').disabled = true;                              // 저장이 끝난 뒤에 다음 판
@@ -560,15 +560,15 @@ async function gameOver() {
   if (r.code === 'NO_PLAYER') { forget(); $('err').textContent = '등록 정보가 없어요. 다시 등록해 주세요.'; return; }
   if (screen !== 'over') return;
   if (!r.ok) {
-    set(cuts + '단계', '-', '-'); $('why').textContent = '이번 기록은 저장되지 않았어요. ' + (r.error || '');
+    set(pts + '점', '-', '-'); $('why').textContent = '이번 기록은 저장되지 않았어요. ' + (r.error || '');
     return drawBoard('over', await api('board', { token:me.token }));
   }
-  set(cuts + '단계', r.me.rank ? r.me.rank + '위' : '-', r.me.best + '단계', r.me.pts);
-  const won = PRIZES.find(p => r.me.best >= p[0]), left = r.me.left;
+  set(pts + '점', r.me.rank ? r.me.rank + '위' : '-', (r.me.pts || 0) + '점', r.me.best);
+  const won = PRIZES.find(p => r.me.pts >= p[0]), left = r.me.left;
   $('why').textContent = left < 1
-    ? (won ? `${PLAYS}번 끝! ${won[1]} 상품권 당첨! 직원에게 보여주세요` : `${PLAYS}번 도전 끝! 최고 기록은 ${r.me.best}단계예요`)
+    ? (won ? `${PLAYS}번 끝! ${won[1]} 상품권 당첨! 직원에게 보여주세요` : `${PLAYS}번 도전 끝! 최고 점수는 ${r.me.pts || 0}점이에요`)
     : (won ? `지금까지 ${won[1]} 상품권! ${left}번 더 할 수 있어요` : `${why} ${left}번 남았어요`);
-  result.rank = r.me.best === cuts && r.me.pts === pts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
+  result.rank = r.me.pts === pts && r.me.best === cuts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
   drawBoard('over', r);
 }
 $('cv').addEventListener('pointerdown', e => { e.preventDefault(); tap(e.timeStamp || performance.now()); });
@@ -778,8 +778,8 @@ function drawCard() {              // 1080x1350 게시물 사진
   c.save(); c.translate(540, 470); octo(c, 520); c.restore();
   c.beginPath(); c.roundRect(70,680,940,440,48); paint(c, CREAM, 12);
   put(result.nick ? `${result.nick}님의 기록` : '내 기록', 775, 56, INK);
-  put(result.cuts + '단계', 960, 190, '#c8102e');
-  put(result.rank ? `${result.pts}점, 지금 ${result.rank}위!` : '나보다 많이 자를 수 있어?', 1070, 66, INK);
+  put(result.pts + '점', 960, 190, '#c8102e');
+  put(result.rank ? `${result.cuts}단계, 지금 ${result.rank}위!` : '나보다 많이 자를 수 있어?', 1070, 66, INK);
   put(CALL, 1262, 84, YEL, undefined, 18);
   return k;
 }
