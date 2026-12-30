@@ -132,7 +132,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <div class="art"></div>
     <button class="main" id="play">게임 시작</button>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br>점수가 같으면 <b>단계가 높은 분</b>이 위예요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -145,7 +145,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
       <div>최고 점수<span class="num" id="sBest"></span></div>
     </div>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br>점수가 같으면 <b>단계가 높은 분</b>이 위예요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -202,9 +202,9 @@ const store = {
 const local = {   // 체험판: 이 기기에만 저장
   db(){ return store.get('nakji.demo') || []; },
   board(token){
-    const all = this.db().filter(p => p.pts > 0).sort((a,b) => b.pts - a.pts || a.at - b.at);
+    const all = this.db().filter(p => p.pts > 0).sort((a,b) => b.pts - a.pts || b.best - a.best || a.at - b.at);
     const mine = this.db().find(p => p.token === token), i = all.findIndex(p => p.token === token);
-    all.forEach((p, n) => p.rank = n && all[n - 1].pts === p.pts ? all[n - 1].rank : n + 1);
+    all.forEach((p, n) => p.rank = n + 1);
     return { ok:true, total:all.length, top:all.map(p => ({ nick:p.nick, best:p.best, pts:p.pts, rank:p.rank })),
       me: mine ? { nick:mine.nick, best:mine.best, pts:mine.pts, rank:i < 0 ? 0 : all[i].rank, pos:i + 1, left:Math.max(0, PLAYS - (mine.plays || 0)) } : null };
   },
@@ -227,7 +227,7 @@ const local = {   // 체험판: 이 기기에만 저장
     const db = this.db(), p = db.find(p => p.token === d.token);
     if (!p) return { ok:false, code:'NO_PLAYER' };
     const pts = d.pts;
-    if (pts > (p.pts || 0)) { p.best = d.stage; p.pts = pts; p.at = Date.now(); store.set('nakji.demo', db); }
+    if (pts > (p.pts || 0) || (pts > 0 && pts === p.pts && d.stage > p.best)) { p.best = d.stage; p.pts = pts; p.at = Date.now(); store.set('nakji.demo', db); }
     return this.board(d.token);
   }
 };
