@@ -92,8 +92,10 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #shareTip{margin:8px 0 0;font-size:14px;text-align:center;font-weight:700}
 .panel.hall,#enter .panel.hall{flex:none;width:100%;padding:5px 8px 6px;background:var(--ink);border-color:#ffc21a;color:#fff}.hall h2,#enter .hall h2{margin:0 0 3px;font-size:16px;line-height:1.2;text-align:center;color:#ffc21a}.hall h2 span{font:700 12px 'Noto Sans KR',sans-serif;color:#fff}
 .hall ol,#enter .hall ol{display:flex;gap:4px;min-height:0;padding:0;overflow:hidden}.hall li,#enter .hall li{flex:1 1 0;min-width:0;min-height:0;margin:0;padding:0;grid-template-columns:28px 1fr;column-gap:4px;line-height:1.15}.hall li .at{grid-row:1/3;width:28px;height:26px;color:var(--ink)}.hall li .crown{font-size:14px;padding-top:7px}.hall li .crown svg{width:28px;height:26px}.hall li .nm{font-size:12px}.hall li.top .num:not(.at){font-size:14px;line-height:1.1;color:#ffc21a;white-space:nowrap}.hall li small{display:inline;margin-left:3px;font-size:10px;color:#fff}
-#home .hall{margin-bottom:8px}#home>*{flex-shrink:0}#home{overflow-y:auto}#home .boards{flex:1 0 190px}
-@media(max-height:700px){#home .art{flex-basis:0;min-height:0;visibility:hidden}#home .main{margin-top:10px;min-height:52px;padding:8px}#home .boards{flex-basis:188px}#home h2{font-size:19px}#home #more{min-height:38px;padding:4px}#home .rank h2{margin-bottom:2px}#over .big{font-size:46px}#over .boards{min-height:150px}}
+.coin{flex:none;margin:10px auto 0;padding:7px 18px 8px;background:#ffc21a;color:var(--ink);border:3px solid var(--ink);border-radius:16px;font:900 min(24px,6.4vw)/1.15 'Noto Sans KR',sans-serif;text-align:center}.coin b{color:var(--red)}.coin small{display:block;margin-top:2px;font-size:min(13px,3.45vw);font-weight:700}
+.need{margin:0;padding:6px 10px;background:#fff;color:var(--ink);border-radius:12px;font-size:min(15px,4vw);font-weight:700;text-align:center;white-space:nowrap}.need b{color:var(--red);font-weight:900}#reg .need{margin:0 0 8px;background:var(--yellow)}.hall li.msg,#enter .hall li.msg{flex:1;display:block;padding:4px 0;font-size:13px}
+#home .hall{margin-bottom:8px}#reg .need{font-size:min(15px,3.7vw)}#home>*{flex-shrink:0}#home{overflow-y:auto}#home .boards{flex:1 0 208px}@media(max-height:760px) and (min-height:701px){#home .art{flex-basis:12%}}@media(max-height:660px){#enter img{display:none}}@media(max-height:600px){#enter #legend{display:none}}
+@media(max-height:700px){#home .art{flex-basis:0;min-height:0;visibility:hidden}#home .main{margin-top:10px;min-height:52px;padding:8px}#home .boards{flex-basis:204px}.coin{margin-top:6px;padding:4px 16px 5px}#home h2{font-size:19px}#home #more{min-height:38px;padding:4px}#home .rank h2{margin-bottom:2px}#over .big{font-size:46px}#over .boards{min-height:150px}}
 @media(max-width:374px){.hall li,#enter .hall li{grid-template-columns:24px 1fr;column-gap:3px}.hall li .at,.hall li .crown svg{width:24px;height:23px}.hall li .crown{font-size:12px}.hall li.top .num:not(.at){font-size:13px}.hall li small{margin-left:2px;font-size:9px}}
 #shareBox .link{font-size:16px;font-weight:700}#shareClose{color:#fff}
 #more{flex:none;margin:4px 6px 0 0;font-weight:900;font-size:16px;background:#ffe9c9;border-radius:10px}
@@ -119,6 +121,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <h1>불끈! 낙지 자르기</h1>
     <div class="art"></div>
     <form class="panel" id="form" novalidate>
+      <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요</p>
       <label class="f" for="nick">닉네임 (순위표에 보여요)
         <input id="nick" maxlength="8" autocomplete="off" placeholder="2~8글자"></label>
       <label class="f" for="phone">휴대폰 번호 (다른 손님에게 안 보여요)
@@ -134,11 +137,12 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   <section class="screen" id="home">
     <p class="brand">불끈낙지보쌈 송정점</p>
     <h1>불끈! 낙지 자르기</h1>
+    <p class="coin"><b>매일 10코인</b>을 드려요!<small>밤 12시에 새로 채워지고, 남은 코인은 사라져요</small></p>
     <div class="art"></div>
     <button class="main" id="play">게임 시작</button>
-    <div class="panel hall" hidden><h2>명예의 전당 <span>역대 1, 2, 3위</span></h2><ol></ol></div>
-    <div class="boards"><div class="panel rank"><h2>이번 주 순위 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>매주 10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br><b>매주 월요일 아침 9시</b>에 순위가 새로 시작해요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
+    <div class="panel hall" hidden><h2>명예의 전당</h2><ol></ol></div>
+    <div class="boards"><div class="panel rank"><h2>이번 달 순위 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
+    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br><b>매월 1일 0시</b>에 순위가 새로 시작해요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -150,9 +154,9 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
       <div>내 순위<span class="num hot" id="sRank"></span></div>
       <div>최고 점수<span class="num" id="sBest"></span></div>
     </div>
-    <div class="panel hall" hidden><h2>명예의 전당 <span>역대 1, 2, 3위</span></h2><ol></ol></div>
-    <div class="boards"><div class="panel rank"><h2>이번 주 순위 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">번호당 <b>매주 10번</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br><b>매주 월요일 아침 9시</b>에 순위가 새로 시작해요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
+    <div class="panel hall" hidden><h2>명예의 전당</h2><ol></ol></div>
+    <div class="boards"><div class="panel rank"><h2>이번 달 순위 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
+    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 상품권</b>!<br><b>매월 1일 0시</b>에 순위가 새로 시작해요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -171,8 +175,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   </section>
 
   <section class="screen" id="allBox" role="dialog" aria-label="전체 순위">
-    <div class="panel hall" hidden><h2>명예의 전당 <span>역대 1, 2, 3위</span></h2><ol></ol></div>
-    <div class="panel rank"><h2>이번 주 전체 순위 <span id="allMe"></span></h2><ol id="allList"></ol></div>
+    <div class="panel hall" hidden><h2>명예의 전당</h2><ol></ol></div>
+    <div class="panel rank"><h2>이번 달 전체 순위 <span id="allMe"></span></h2><ol id="allList"></ol></div>
     <p class="claim">점수가 같으면 <b>단계가 높은 분</b>이 위예요</p>
     <button class="main" id="allClose">닫기</button>
   </section>
@@ -180,8 +184,9 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   <button id="mute" aria-label="소리 끄기"></button>
   <div id="enter">
     <p class="brand">불끈낙지보쌈 송정점</p><h1>불끈! 낙지 자르기</h1><img src="nakji.png" alt="">
-    <div class="panel hall" hidden><h2>명예의 전당 <span>역대 1, 2, 3위</span></h2><ol></ol></div>
-    <div class="boards"><div class="panel rank"><h2>이번 주 1~5등</h2><ol id="enterList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
+    <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요</p>
+    <div class="panel hall" hidden><h2>명예의 전당</h2><ol></ol></div>
+    <div class="boards"><div class="panel rank"><h2>이번 달 1~5등</h2><ol id="enterList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
     <p id="legend"><span style="--c:#2fb344">초록 3점</span><span style="--c:#ff9a1f">주황 2점</span><span style="--c:#e8202f">빨강 1점</span></p>
     <button class="main num" type="button">게임 시작하기</button>
     <button id="mute2" type="button"></button>
@@ -198,7 +203,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzbcFzNgKlOYuaLwLcvj9eR
 const PRIZES = [[1,'10만원'], [2,'5만원'], [3,'3만원'], [4,'1만원'], [5,'5천원'], [50,'1천원']];
 const prizeAt = rank => rank > 0 ? PRIZES.findIndex(p => rank <= p[0]) : -1;
 
-/* ===== 번호 하나당 할 수 있는 횟수: 바꿀 때는 Code.gs의 PLAYS와 위쪽 안내문(번호당 매주 10번)도 같이 바꿔 주세요. ===== */
+/* ===== 번호 하나당 매일 받는 코인: 바꿀 때는 Code.gs의 PLAYS와 위쪽 안내문(매일 10코인)도 같이 바꿔 주세요. ===== */
 const PLAYS = 10;
 
 const $ = id => document.getElementById(id);
@@ -209,6 +214,7 @@ const store = {
 };
 
 /* ---------- 기록 저장 ---------- */
+const today = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10);     // 한국 날짜
 const local = {   // 체험판: 이 기기에만 저장
   db(){ return store.get('nakji.demo') || []; },
   board(token){
@@ -216,7 +222,7 @@ const local = {   // 체험판: 이 기기에만 저장
     const mine = this.db().find(p => p.token === token), i = all.findIndex(p => p.token === token);
     all.forEach((p, n) => p.rank = n + 1);
     return { ok:true, total:all.length, hall:all.slice(0, 3), top:all.map(p => ({ nick:p.nick, best:p.best, pts:p.pts, rank:p.rank })),
-      me: mine ? { nick:mine.nick, best:mine.best, pts:mine.pts, rank:i < 0 ? 0 : all[i].rank, pos:i + 1, left:Math.max(0, PLAYS - (mine.plays || 0)) } : null };
+      me: mine ? { nick:mine.nick, best:mine.best, pts:mine.pts, rank:i < 0 ? 0 : all[i].rank, pos:i + 1, left:Math.max(0, PLAYS - (mine.day === today() ? mine.plays : 0)) } : null };
   },
   register(d){
     const db = this.db(), key = d.phone;
@@ -229,8 +235,9 @@ const local = {   // 체험판: 이 기기에만 저장
   start(d){
     const db = this.db(), p = db.find(p => p.token === d.token);
     if (!p) return { ok:false, code:'NO_PLAYER' };
-    if ((p.plays || 0) >= PLAYS) return { ok:false, code:'LIMIT' };
-    p.plays = (p.plays || 0) + 1; store.set('nakji.demo', db);
+    if (p.day !== today()) { p.day = today(); p.plays = 0; }
+    if (p.plays >= PLAYS) return { ok:false, code:'LIMIT' };
+    p.plays++; store.set('nakji.demo', db);
     return { ok:true, gameId:'demo' };
   },
   finish(d){
@@ -274,14 +281,14 @@ function row(rank, p, mine) {
   }
   return li;
 }
-function drawHall(hall) {      // 역대 1, 2, 3위. 기록이 없으면 숨김
-  document.querySelectorAll('.hall').forEach(box => { box.hidden = !hall?.length; box.lastChild.replaceChildren(...(hall || []).map((p, i) => row(i + 1, p))); });
+function drawHall(hall) {      // 지금까지 가장 좋은 기록 1, 2, 3위. 매월 초기화해도 남음
+  document.querySelectorAll('.hall').forEach(box => { box.hidden = !hall; if (hall?.length) box.lastChild.replaceChildren(...hall.map((p, i) => row(i + 1, p))); else box.lastChild.innerHTML = '<li class="msg">첫 기록에 도전하세요!</li>'; });
 }
 function drawLeft(m) {      // 남은 횟수를 버튼에 표시. m이 없으면(기록 없이 하기) 제한 없음
   const end = !!m && m.left < 1;
   $('play').disabled = $('again').disabled = end;
-  $('play').textContent = !m ? '게임 시작' : end ? `${PLAYS}번 도전 끝!` : `게임 시작 (${m.left}번 남음)`;
-  $('again').textContent = end ? '도전 끝!' : '다시 하기';
+  $('play').textContent = !m ? '게임 시작' : end ? '오늘 코인 끝!' : `게임 시작 (코인 ${m.left}개)`;
+  $('again').textContent = end ? '코인 끝!' : '다시 하기';
 }
 const HOME_TOP = 10;
 function drawBoard(where, b) {
@@ -542,7 +549,7 @@ async function startGame() {
   if (g.state === 'run' || g.state === 'fail' || g.wait) return;
   audio();
   ticket = null;
-  if (me) {      // 횟수는 시작할 때 서버에서 셈. 연결이 안 되면 게임을 시작하지 않아 횟수도 아낌
+  if (me) {      // 코인은 시작할 때 서버에서 씀. 연결이 안 되면 게임을 시작하지 않아 코인도 아낌
     const btn = $(screen === 'over' ? 'again' : 'play'), label = btn.textContent, at = screen, req = Date.now().toString(36) + Math.random().toString(36).slice(2);
     g.wait = true; btn.disabled = true; btn.textContent = '준비 중…';
     let s = await api('start', { token:me.token, req });
@@ -605,8 +612,8 @@ async function gameOver() {
   set(pts + '점', r.me.rank ? r.me.rank + '위' : '-', (r.me.pts || 0) + '점', r.me.best);
   const won = PRIZES[prizeAt(r.me.rank)], left = r.me.left;
   $('why').textContent = left < 1
-    ? (won ? `${PLAYS}번 끝! 지금 ${r.me.rank}위, ${won[1]} 상품권 순위예요` : `${PLAYS}번 도전 끝! ${r.me.rank ? `지금 ${r.me.rank}위예요` : '아직 점수가 없어요'}`)
-    : (won ? `지금 ${r.me.rank}위, ${won[1]} 상품권! ${left}번 남았어요` : `${why} ${left}번 남았어요`);
+    ? (won ? `오늘 코인 끝! 지금 ${r.me.rank}위, ${won[1]} 상품권 순위예요` : `오늘 코인 끝! ${r.me.rank ? `지금 ${r.me.rank}위예요` : '아직 점수가 없어요'}`)
+    : (won ? `지금 ${r.me.rank}위, ${won[1]} 상품권! 코인 ${left}개 남았어요` : `${why} 코인 ${left}개 남았어요`);
   result.rank = r.me.pts === pts && r.me.best === cuts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
   drawBoard('over', r);
 }
@@ -882,6 +889,8 @@ $('direct').onclick = async () => {
 };
 
 /* ---------- 시작 ---------- */
+let shownDay = today();       // 밤 12시가 지나면 켜 둔 화면의 코인도 새로 받아 옴
+setInterval(() => { if (shownDay !== today() && screen === 'home' && !document.hidden && !g.wait) { shownDay = today(); goHome(); } }, 20000);
 drawMute();
 if (!API_URL) { $('demo').hidden = false; $('app').classList.add('isdemo'); }
 resize();
