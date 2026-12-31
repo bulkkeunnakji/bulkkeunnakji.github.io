@@ -110,7 +110,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #hof .main{width:100%;color:var(--ink);z-index:2}#hof .pod,#hof h2,#hof .sub2{z-index:1}#hof>.spark{position:absolute}.conf{position:absolute!important;top:0;width:9px;height:14px;border-radius:2px;animation:fall 5s linear infinite;pointer-events:none}@media(max-height:680px){#hof img{display:none}#hof .r1 .st{padding-bottom:40px}#hof .r2 .st{padding-bottom:24px}#hof .st{padding-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.hall *,.hall::before,#hof *,#hof::before{animation:none!important}.conf{display:none}}
 .coin{flex:none;margin:10px auto 0;padding:7px 18px 8px;background:#ffc21a;color:var(--ink);border:3px solid var(--ink);border-radius:16px;font:900 min(24px,6.4vw)/1.15 'Noto Sans KR',sans-serif;text-align:center}.coin b{color:var(--red)}.coin small{display:block;margin-top:2px;font-size:min(13px,3.45vw);font-weight:700}
-.need{margin:0;padding:6px 10px;background:#fff;color:var(--ink);border-radius:12px;font-size:min(15px,4vw);font-weight:700;text-align:center;white-space:nowrap}.need b{color:var(--red);font-weight:900}#reg .need{margin:0 0 8px;background:var(--yellow)}
+.need{margin:0;padding:6px 10px;background:#fff;color:var(--ink);border-radius:12px;font-size:min(15px,4vw);font-weight:700;text-align:center;white-space:nowrap}.need{line-height:1.3}.need small{display:block;font-size:.84em}.need b{color:var(--red);font-weight:900}#reg .need{margin:0 0 8px;background:var(--yellow)}
 #home .hall{margin-bottom:8px}#reg .need{font-size:min(15px,3.7vw)}#home>*{flex-shrink:0}#home{overflow-y:auto}#home .art{flex-basis:12%}#home .boards{flex:1 0 208px}@media(max-height:760px){#home .art{flex-basis:0;visibility:hidden}#home .main{margin-top:10px}}@media(max-height:660px){#enter img{display:none}}@media(max-height:600px){#enter #legend{display:none}}
 @media(max-height:700px){#home .art{flex-basis:0;min-height:0;visibility:hidden}#home .main{margin-top:10px;min-height:52px;padding:8px}#home .boards{flex-basis:204px}.coin{margin-top:6px;padding:4px 16px 5px}#home h2{font-size:19px}#home #more{min-height:38px;padding:4px}#home .rank h2{margin-bottom:2px}#over .big{font-size:46px}#over .boards{min-height:150px}}
 @media(max-height:700px){.hall h2,#enter .hall h2{font-size:18px}.pod .r1 .cr{width:28px;height:24px}.pod .cr{width:20px;height:17px}.pod .r1 .nm{font-size:16px}.pod .r1 .st{padding:3px 2px 5px;font-size:20px}.pod .r2 .st{padding-bottom:4px}.pod .st{padding:1px 2px 2px;font-size:14px}#home .hall{margin-bottom:6px}}
@@ -141,12 +141,12 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <h1>불끈! 낙지 자르기</h1>
     <div class="art"></div>
     <form class="panel" id="form" novalidate>
-      <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요</p>
+      <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요<small>상품권 쿠폰은 매월 첫째 주에 문자로 보내드려요</small></p>
       <label class="f" for="nick">닉네임 (순위표에 보여요)
         <input id="nick" maxlength="8" autocomplete="off" placeholder="2~8글자"></label>
       <label class="f" for="phone">휴대폰 번호 (다른 손님에게 안 보여요)
         <input id="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national" placeholder="010-0000-0000"></label>
-      <p class="how"><b>개인정보 수집 안내</b> 불끈낙지보쌈이 게임 기록과 상품 확인을 위해 휴대폰 번호와 닉네임을 받아요. 게임 운영이 끝나면 삭제해요. 동의하지 않으셔도 되고, 그때는 기록 없이 게임만 할 수 있어요.</p>
+      <p class="how"><b>개인정보 수집 안내</b> 불끈낙지보쌈이 게임 기록 확인과 상품권 쿠폰 문자 발송을 위해 휴대폰 번호와 닉네임을 받아요. 게임 운영이 끝나면 삭제해요. 동의하지 않으셔도 되고, 그때는 기록 없이 게임만 할 수 있어요.</p>
       <label class="agree" for="agree"><input id="agree" type="checkbox"><span>만 14세 이상이고, 위 내용에 동의해요</span></label>
       <p class="err" id="err" role="alert"></p>
       <button class="main" id="join">등록하고 시작</button>
@@ -162,7 +162,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <button class="main" id="play">게임 시작</button>
     <div class="panel hall" role="button" tabindex="0" aria-label="명예의 전당 크게 보기" hidden></div>
     <div class="boards"><div class="panel rank"><h2>이번 달 순위 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>외식상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시</b>에 순위가 새로 시작해요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
+    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시 순위</b>로 상품이 정해지고 새로 시작해요<br>상품권 쿠폰은 <b>매월 첫째 주에 문자로</b> 보내드려요</p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -176,7 +176,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     </div>
     <div class="panel hall" role="button" tabindex="0" aria-label="명예의 전당 크게 보기" hidden></div>
     <div class="boards"><div class="panel rank"><h2>이번 달 순위 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>외식상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시</b>에 순위가 새로 시작해요<br>지금 순위 기준이라 <b>순위와 상품은 바뀔 수 있어요</b></p>
+    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시 순위</b>로 상품이 정해지고 새로 시작해요<br>상품권 쿠폰은 <b>매월 첫째 주에 문자로</b> 보내드려요</p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -209,7 +209,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   <button id="mute" aria-label="소리 끄기"></button>
   <div id="enter">
     <p class="brand">불끈낙지보쌈 송정점</p><h1>불끈! 낙지 자르기</h1><img src="nakji.png" alt="">
-    <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요</p>
+    <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요<small>상품권 쿠폰은 매월 첫째 주에 문자로 보내드려요</small></p>
     <div class="panel hall" role="button" tabindex="0" aria-label="명예의 전당 크게 보기" hidden></div>
     <div class="boards"><div class="panel rank"><h2>이번 달 1~5등</h2><ol id="enterList"></ol></div><div class="panel prize"><h2>외식상품권</h2><ol class="prizes"></ol></div></div>
     <p id="legend"><span style="--c:#2fb344">초록 3점</span><span style="--c:#ff9a1f">주황 2점</span><span style="--c:#e8202f">빨강 1점</span></p>
