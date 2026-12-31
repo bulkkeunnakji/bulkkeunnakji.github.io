@@ -40,7 +40,7 @@ button.link{text-decoration:underline;text-underline-offset:3px;font-size:14px;w
 label.f{display:block;font-weight:900;font-size:15px;margin-bottom:10px}
 label.f input{display:block;width:100%;margin-top:4px;height:48px;font:700 18px 'Noto Sans KR',sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:0 12px;user-select:text;-webkit-user-select:text}
 .how{font-size:13px;background:#ffe9c9;border-radius:10px;padding:8px 10px;margin:0 0 8px}
-.how b{font-weight:900}.how p{margin:0 0 2px}.how,.agree{word-break:keep-all}#reg{overflow-y:auto}#reg>*{flex-shrink:0}.how em{font-style:normal;font-weight:900;font-size:16px;color:#b3121c}
+.how b{font-weight:900}.two{word-break:keep-all}.terms{margin:0 0 4px;padding:4px 10px;background:#ffe9c9;border-radius:10px;font-size:13px;line-height:1.35;color:#000;word-break:keep-all}.terms label{display:flex;align-items:center;gap:8px;min-height:32px}.terms label:first-child{border-bottom:1.5px solid #0003}.terms input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--red)}.terms p{margin:0 0 3px}.terms b{font-weight:900}#reg .art{display:none}#reg .f{margin-bottom:5px;font-size:13px}#reg .f input{height:42px;margin-top:2px}#reg .panel{padding:8px 12px 2px}#reg .main{padding:9px}#reg .link{min-height:36px;padding:4px}#reg .err:empty{display:none}@media(max-height:790px){#reg .brand{display:none}#reg h1{font-size:34px;margin:0 0 6px}#reg .terms{font-size:12px;line-height:1.3}#reg .terms label{min-height:28px}#reg .need{padding:3px 8px;margin-bottom:4px}#reg .f input{height:38px}}@media(max-height:655px){#reg{padding:8px 10px 6px}#reg h1{font-size:26px;margin-bottom:4px}#reg .terms{padding:2px 8px}#reg .terms label{min-height:25px}#reg .main{padding:5px;min-height:44px}#reg .link{min-height:30px;padding:2px}#reg .panel{padding:6px 10px 0}#reg .two{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;align-items:end}#reg .f input{padding:0 8px}}#reg{overflow-y:auto}#reg>*{flex-shrink:0}
 .agree{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;min-height:44px;margin-bottom:8px}
 .agree input{width:24px;height:24px;flex:none;accent-color:var(--red)}
 .err{color:#b00020;font-weight:700;font-size:14px;margin:0 0 6px}
@@ -142,19 +142,20 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <div class="art"></div>
     <form class="panel" id="form" novalidate>
       <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요<small>상품권 쿠폰은 매월 1일 새벽에 쿠폰함에 들어와요</small></p>
-      <label class="f" for="nick">닉네임 (순위표에 보여요)
+      <div class="two">
+      <label class="f" for="nick">닉네임 (순위표에&nbsp;보여요)
         <input id="nick" maxlength="8" autocomplete="off" placeholder="2~8글자"></label>
-      <label class="f" for="phone">휴대폰 번호 (다른 손님에게 안 보여요)
+      <label class="f" for="phone">휴대폰 번호 (다른&nbsp;손님에게 안&nbsp;보여요)
         <input id="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national" placeholder="010-0000-0000"></label>
-      <div class="how"><p><b>[필수] 개인정보 수집·이용 동의</b></p>
-        <p>목적: <em>게임 기록과 순위 확인, 상품권 쿠폰 지급</em></p><p>항목: 닉네임, 휴대폰 번호</p><p>보유 기간: <em>게임 운영이 끝날 때까지</em></p>
-        <p>거부할 수 있고, 그때는 기록 없이 게임만 할 수 있어요.</p></div>
-      <label class="agree" for="agree"><input id="agree" type="checkbox"><span>[필수] 만 14세 이상이고, 위 내용에 동의해요</span></label>
-      <div class="how"><p><b>[선택] 마케팅·광고 활용 동의</b></p>
-        <p>목적: <em>불끈낙지보쌈의 이벤트, 할인, 신메뉴 홍보와 광고 문자 발송</em></p><p>항목: 닉네임, 휴대폰 번호</p><p>보유 기간: <em>동의를 철회하실 때까지</em></p>
-        <p>거부해도 게임과 상품에는 차이가 없어요. 동의한 뒤에도 매장에 말씀하시면 언제든 철회할 수 있어요.</p></div>
-      <label class="agree" for="mk"><input id="mk" type="checkbox"><span>[선택] 마케팅을 위한 개인정보 이용에 동의해요</span></label>
-      <label class="agree" for="ad"><input id="ad" type="checkbox"><span>[선택] 광고성 정보를 문자로 받는 데 동의해요</span></label>
+      </div>
+      <div class="terms">
+        <label for="all"><input id="all" type="checkbox"><b>모두 동의 (선택 항목 포함)</b></label>
+        <label for="agree"><input id="agree" type="checkbox"><b>[필수] 만 14세 이상, 개인정보 수집·이용 동의</b></label>
+        <p>목적: <b>게임 기록·순위 확인, 상품권 쿠폰 지급</b><br>항목: 닉네임, 휴대폰 번호 / 보유: <b>게임 운영이 끝날 때까지</b><br>거부할 수 있고, 그때는 기록 없이 게임만 할 수 있어요.</p>
+        <label for="mk"><input id="mk" type="checkbox"><b>[선택] 마케팅을 위한 개인정보 이용 동의</b></label>
+        <label for="ad"><input id="ad" type="checkbox"><b>[선택] 광고성 정보 문자 수신 동의</b></label>
+        <p>목적: <b>불끈낙지보쌈 이벤트·할인·신메뉴 홍보와 광고</b><br>항목: 닉네임, 휴대폰 번호 / 보유: <b>동의를 철회하실 때까지</b><br>거부해도 게임과 상품에는 차이가 없어요. 동의한 뒤에도 매장에 말씀하시면 철회돼요.</p>
+      </div>
       <p class="err" id="err" role="alert"></p>
       <button class="main" id="join">등록하고 시작</button>
       <button class="link" id="guest" type="button">기록 없이 해보기</button>
@@ -393,6 +394,10 @@ $('phone').addEventListener('input', e => {
   e.target.value = d.length < 4 ? d : d.length < 8 ? d.slice(0,3) + '-' + d.slice(3)
     : d.slice(0,3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
 });
+/* 모두 동의: 세 칸을 한 번에 켜고 끔. 각 칸은 따로도 고를 수 있음 */
+const TERMS = ['agree', 'mk', 'ad'];
+$('all').onchange = () => { for (const i of TERMS) $(i).checked = $('all').checked; };
+for (const i of TERMS) $(i).onchange = () => { $('all').checked = TERMS.every(k => $(k).checked); };
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const nick = $('nick').value.trim(), phone = $('phone').value.replace(/\D/g,''), err = t => $('err').textContent = t;
