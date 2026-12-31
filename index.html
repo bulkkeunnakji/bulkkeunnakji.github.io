@@ -63,7 +63,7 @@ li.top .num:not(.at){color:var(--red)}
 li.me{background:var(--yellow)}
 li.gap{display:block;text-align:center;padding:0}
 li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
-#home .main{margin:0 0 16px}
+#home .main{margin:0 0 16px}#coupon{position:absolute;right:calc(72px + env(safe-area-inset-right));top:calc(5px + env(safe-area-inset-top));z-index:5;min-height:38px;padding:3px 10px;font-size:14px;font-weight:900;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:12px}#coupon:not([hidden])+.brand{text-align:left}
 .row{display:flex;gap:10px;justify-content:space-between}
 #home .link,#homeFoot{color:#fff}
 #hud{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));text-align:center;color:#fff;pointer-events:none;display:none}
@@ -141,7 +141,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <h1>불끈! 낙지 자르기</h1>
     <div class="art"></div>
     <form class="panel" id="form" novalidate>
-      <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요<small>상품권 쿠폰은 매월 첫째 주에 문자로 보내드려요</small></p>
+      <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요<small>상품권 쿠폰은 매월 1일 새벽에 쿠폰함에 들어와요</small></p>
       <label class="f" for="nick">닉네임 (순위표에 보여요)
         <input id="nick" maxlength="8" autocomplete="off" placeholder="2~8글자"></label>
       <label class="f" for="phone">휴대폰 번호 (다른 손님에게 안 보여요)
@@ -155,6 +155,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   </section>
 
   <section class="screen" id="home">
+    <button id="coupon" type="button" hidden>쿠폰함</button>
     <p class="brand">불끈낙지보쌈 송정점</p>
     <h1>불끈! 낙지 자르기</h1>
     <p class="coin"><b>매일 10코인</b>을 드려요!<small>밤 12시에 새로 채워지고, 남은 코인은 사라져요</small></p>
@@ -162,7 +163,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <button class="main" id="play">게임 시작</button>
     <div class="panel hall" role="button" tabindex="0" aria-label="명예의 전당 크게 보기" hidden></div>
     <div class="boards"><div class="panel rank"><h2>이번 달 순위 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>외식상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시 순위</b>로 상품이 정해지고 새로 시작해요<br>상품권 쿠폰은 <b>매월 첫째 주에 문자로</b> 보내드려요</p>
+    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시 순위</b>로 상품이 정해지고 새로 시작해요<br>상품권 쿠폰은 <b>매월 1일 새벽에 쿠폰함</b>에 들어와요</p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -176,7 +177,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     </div>
     <div class="panel hall" role="button" tabindex="0" aria-label="명예의 전당 크게 보기" hidden></div>
     <div class="boards"><div class="panel rank"><h2>이번 달 순위 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>외식상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시 순위</b>로 상품이 정해지고 새로 시작해요<br>상품권 쿠폰은 <b>매월 첫째 주에 문자로</b> 보내드려요</p>
+    <p class="claim"><b>매일 10코인</b> 도전, <b>SNS 공유</b>하고 <b>순위별 외식상품권</b>!<br><b>매월 1일 0시 순위</b>로 상품이 정해지고 새로 시작해요<br>상품권 쿠폰은 <b>매월 1일 새벽에 쿠폰함</b>에 들어와요</p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -209,7 +210,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   <button id="mute" aria-label="소리 끄기"></button>
   <div id="enter">
     <p class="brand">불끈낙지보쌈 송정점</p><h1>불끈! 낙지 자르기</h1><img src="nakji.png" alt="">
-    <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요<small>상품권 쿠폰은 매월 첫째 주에 문자로 보내드려요</small></p>
+    <p class="need"><b>휴대폰 번호를 등록</b>해야 상품을 받을 수 있어요<small>상품권 쿠폰은 매월 1일 새벽에 쿠폰함에 들어와요</small></p>
     <div class="panel hall" role="button" tabindex="0" aria-label="명예의 전당 크게 보기" hidden></div>
     <div class="boards"><div class="panel rank"><h2>이번 달 1~5등</h2><ol id="enterList"></ol></div><div class="panel prize"><h2>외식상품권</h2><ol class="prizes"></ol></div></div>
     <p id="legend"><span style="--c:#2fb344">초록 3점</span><span style="--c:#ff9a1f">주황 2점</span><span style="--c:#e8202f">빨강 1점</span></p>
@@ -365,7 +366,7 @@ function drawBoard(where, b) {
 }
 async function goHome(board, wait) {
   show('home');
-  drawLeft(null); $('switch').textContent = me ? '다른 번호로 하기' : '번호 등록하고 기록 남기기';
+  $('coupon').hidden = !me; drawLeft(null); $('switch').textContent = me ? '다른 번호로 하기' : '번호 등록하고 기록 남기기';
   if (!board) { msg('homeList', '기록을 불러오는 중…'); board = await (wait || api('board', { token:me?.token })); }
   drawBoard('home', board);
 }
@@ -401,6 +402,9 @@ $('form').addEventListener('submit', async e => {
 });
 $('guest').onclick = () => { me = null; goHome(); };
 $('switch').onclick = forget;
+/* 쿠폰함: 등록한 손님에게만 보이고, 손님마다 다른 식별값으로 자기 쿠폰함이 열림 */
+const COUPON_URL = 'https://script.google.com/macros/s/AKfycbyDQAiI53-mWVtRnRpG2ChJ6FRNh76KPJ8Gu1RCVZQdrUZNGJzQ-qt9UQQYO78TaOoK/exec?t=';
+$('coupon').onclick = () => { if (me) location.href = COUPON_URL + encodeURIComponent(me.token); };
 $('play').onclick = $('again').onclick = () => startGame();
 $('goHome').onclick = () => goHome();
 
